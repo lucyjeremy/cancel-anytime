@@ -1,0 +1,184 @@
+{
+  "rulesVersion": 6,
+  "pages": 14,
+  "rules": {
+    "right": 37,
+    "missed": 18,
+    "invented": 9,
+    "perfect": 3,
+    "cells": 196,
+    "correctCells": 169,
+    "mistakes": [
+      {
+        "page": "disneyplus",
+        "kind": "dataLoss",
+        "what": "missed",
+        "quote": "If you had been receiving a credit towards the monthly price of your Disney+, Hulu, ESPN Bundle plan for ESPN, the credit will end when you cancel your original subscription."
+      },
+      {
+        "page": "disneyplus",
+        "kind": "confirm",
+        "what": "invented",
+        "quote": "Select Agree to confirm"
+      },
+      {
+        "page": "guardian",
+        "kind": "chat",
+        "what": "missed",
+        "quote": "**Note:** This is required in order to cancel a print and Guardian Weekly subscription **in the UK**. You can [get in touch by email](https://manage.theguardian.com/help-centre/contact-us/)"
+      },
+      {
+        "page": "guardian",
+        "kind": "dataLoss",
+        "what": "missed",
+        "quote": "- On the date your cancellation takes effect, your subscription card and home delivery letter will be deactivated, and you will no longer be able to use them to claim your paper."
+      },
+      {
+        "page": "guardian",
+        "kind": "phone",
+        "what": "missed",
+        "quote": "You can [get in touch by email](https://manage.theguardian.com/help-centre/contact-us/) or call us on:"
+      },
+      {
+        "page": "guardian",
+        "kind": "notice",
+        "what": "invented",
+        "quote": "We usually let our distributors know about deliveries up to two weeks in advance of when you receive your copy."
+      },
+      {
+        "page": "guardian",
+        "kind": "offer",
+        "what": "invented",
+        "quote": "Google’s article on subscription cancellation: Cancel, pause, or change a subscription on Google Play"
+      },
+      {
+        "page": "headspace",
+        "kind": "chat",
+        "what": "missed",
+        "quote": "3. If the button is not there, please send an email to help@headspace.com. We can help."
+      },
+      {
+        "page": "hellofreshau",
+        "kind": "confirm",
+        "what": "missed",
+        "quote": "5\\. The final screen will confirm ‘Your subscription is now deactivated’, then click close to confirm."
+      },
+      {
+        "page": "hellofreshau",
+        "kind": "notice",
+        "what": "missed",
+        "quote": "Make sure you update your account before 11:59 PM (Sydney time) Tuesday, the week before delivery."
+      },
+      {
+        "page": "nordblog",
+        "kind": "confirm",
+        "what": "missed",
+        "quote": "Terminate your subscription by clicking on “Cancel auto-renewal.”"
+      },
+      {
+        "page": "norton",
+        "kind": "chat",
+        "what": "missed",
+        "quote": "[Contact us](https://support.norton.com/sp/en/us/home/current/contact) to submit a request."
+      },
+      {
+        "page": "norton",
+        "kind": "dataLoss",
+        "what": "missed",
+        "quote": "- Any benefits associated with automatically renewing subscriptions may no longer be available."
+      },
+      {
+        "page": "norton",
+        "kind": "otherStore",
+        "what": "invented",
+        "quote": "Certain of our offerings sold together with third-party offerings (for example, when a third party sells our subscription with a computer);"
+      },
+      {
+        "page": "norton",
+        "kind": "confirm",
+        "what": "invented",
+        "quote": "A confirmation email will be sent to the email address associated with your account."
+      },
+      {
+        "page": "peacock",
+        "kind": "chat",
+        "what": "missed",
+        "quote": "If you cannot log in to cancel, you can cancel via chat by clicking"
+      },
+      {
+        "page": "peacock",
+        "kind": "confirm",
+        "what": "missed",
+        "quote": "- Follow the steps and once confirmed, you will see a confirmation message on screen and receive a confirmation email, which may take a few hours."
+      },
+      {
+        "page": "peacock",
+        "kind": "otherStore",
+        "what": "missed",
+        "quote": "If you subscribed through a third party (e.g., Apple, Google, Roku, Amazon, etc.), you must contact the third party directly to cancel your existing plan, as Peacock does not have the ability to cancel your existing plan."
+      },
+      {
+        "page": "squarespace",
+        "kind": "dataLoss",
+        "what": "missed",
+        "quote": "Any products or [customer subscriptions](https://support.squarespace.com/hc/articles/360002012247) on your store page will be canceled."
+      },
+      {
+        "page": "squarespace",
+        "kind": "offer",
+        "what": "invented",
+        "quote": "These subscriptions pause automatically when your website subscription ends:"
+      },
+      {
+        "page": "squarespace",
+        "kind": "noRefund",
+        "what": "invented",
+        "quote": "Active gift card balances don't expire, but you can't refund or transfer them to another site when you cancel your subscription."
+      },
+      {
+        "page": "verizon",
+        "kind": "confirm",
+        "what": "missed",
+        "quote": "Review and accept the Terms & Conditions then tap\nConfirm"
+      },
+      {
+        "page": "virginmediaie",
+        "kind": "fee",
+        "what": "missed",
+        "quote": "Important note: If you request the commencement of the performance of the services during the cancellation period, you will be liable for an amount which is in proportion to what has been provided up to the point you cancelled your order in comparison with your full contract, together with any charg"
+      },
+      {
+        "page": "virginmediaie",
+        "kind": "offer",
+        "what": "invented",
+        "quote": "We are sorry to see you go, but before you go, be sure to give us plenty of notice."
+      },
+      {
+        "page": "zoom",
+        "kind": "chat",
+        "what": "missed",
+        "quote": "- If the subscription is through a direct-sale quoted account, contact your Account Executive to cancel it."
+      },
+      {
+        "page": "zoom",
+        "kind": "otherStore",
+        "what": "missed",
+        "quote": "If you purchased your Zoom subscription through a third-party billing provider, you must cancel it directly through that provider."
+      },
+      {
+        "page": "zoom",
+        "kind": "dataLoss",
+        "what": "invented",
+        "quote": "Loss of access to the email address associated with your Zoom account may prevent self-service cancellation."
+      }
+    ]
+  },
+  "keywordSearch": {
+    "right": 33,
+    "missed": 22,
+    "invented": 13,
+    "perfect": 1,
+    "cells": 196,
+    "correctCells": 161
+  }
+}
