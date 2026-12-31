@@ -1,0 +1,124 @@
+{
+  "rulesVersion": 9,
+  "pages": 11,
+  "rules": {
+    "right": 32,
+    "missed": 13,
+    "invented": 4,
+    "perfect": 2,
+    "cells": 154,
+    "correctCells": 137,
+    "mistakes": [
+      {
+        "page": "babbel",
+        "kind": "notice",
+        "what": "missed",
+        "quote": "You can cancel your subscription at any time up to the day before it renews."
+      },
+      {
+        "page": "babbel",
+        "kind": "confirm",
+        "what": "invented",
+        "quote": "Select Babbel and confirm the cancellation"
+      },
+      {
+        "page": "calm",
+        "kind": "noRefund",
+        "what": "missed",
+        "quote": "Canceling a subscription does **not** automatically generate a refund."
+      },
+      {
+        "page": "calm",
+        "kind": "confirm",
+        "what": "invented",
+        "quote": "To confirm your cancellation, visit Apple’s official portal: Report a Problem (Apple Support)"
+      },
+      {
+        "page": "coursera",
+        "kind": "otherStore",
+        "what": "missed",
+        "quote": "If you started your subscription in the Coursera mobile app, your subscription is managed via either Apple or Google Play."
+      },
+      {
+        "page": "doordash",
+        "kind": "confirm",
+        "what": "missed",
+        "quote": "6\\. Select “Cancel DashPass”"
+      },
+      {
+        "page": "doordash",
+        "kind": "dataLoss",
+        "what": "missed",
+        "quote": "If you cancel during a free period, your benefits will be terminated immediately."
+      },
+      {
+        "page": "masterclass",
+        "kind": "chat",
+        "what": "missed",
+        "quote": "If you no longer have access to the email inbox used when signing up for MasterClass, please [contact support](https://www.masterclass.com/help-center/chat) and provide relevant information about your purchase (account holder’s name, old email address, transaction number, date of purchase, etc.)."
+      },
+      {
+        "page": "masterclass",
+        "kind": "confirm",
+        "what": "missed",
+        "quote": "4. On the next screen, select **Cancel Now** to confirm and complete your cancellation."
+      },
+      {
+        "page": "patreon",
+        "kind": "dataLoss",
+        "what": "missed",
+        "quote": "You'll retain access to paid content until the end of your billing period. After that, access ends unless you re-subscribe."
+      },
+      {
+        "page": "patreon",
+        "kind": "offer",
+        "what": "invented",
+        "quote": "Can I pause my membership instead of canceling?"
+      },
+      {
+        "page": "skillshare",
+        "kind": "chat",
+        "what": "missed",
+        "quote": "Cancellation terms depend on your organization’s agreement. Contact your organization’s administrator or reach out to [teamhelp@skillshare.com](mailto:teamhelp@skillshare.com) for support."
+      },
+      {
+        "page": "slack",
+        "kind": "confirm",
+        "what": "missed",
+        "quote": "6. Review the downgrade details, then click **Downgrade Slack**."
+      },
+      {
+        "page": "slack",
+        "kind": "offer",
+        "what": "invented",
+        "quote": "Workspace owners and members who’ve upgraded a workspace can switch from the Pro subscription to Business+ or downgrade to the Pro or free subscription."
+      },
+      {
+        "page": "tmobile",
+        "kind": "noRefund",
+        "what": "missed",
+        "quote": "- You’re responsible for all charges and usage through the end of your current billing cycle in accordance with T-Mobile Terms & Conditions."
+      },
+      {
+        "page": "tmobile",
+        "kind": "offer",
+        "what": "missed",
+        "quote": "Before you cancel, [give us a call](https://www.t-mobile.com/contact-us?INTNAV=tNav:ContactUs) \\- we'd love the opportunity to review your account and see what options we can offer to keep you with T-Mobile."
+      },
+      {
+        "page": "tmobile",
+        "kind": "phone",
+        "what": "missed",
+        "quote": "Before you cancel, [give us a call](https://www.t-mobile.com/contact-us?INTNAV=tNav:ContactUs) \\- we'd love the opportunity to review your account and see what options we can offer to keep you with T-Mobile."
+      }
+    ]
+  },
+  "keywordSearch": {
+    "right": 29,
+    "missed": 16,
+    "invented": 7,
+    "perfect": 1,
+    "cells": 154,
+    "correctCells": 131
+  }
+}
