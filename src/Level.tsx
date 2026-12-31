@@ -8,8 +8,11 @@ import { Copy, Failure, Link, Sheet } from "./parts";
 import { lastRun } from "./account";
 import { go, message, playerKey, seconds, useOffset } from "./util";
 
+const day = (at: number) => new Date(at).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+
 export function LevelPage({ slug }: { slug: string }) {
   const level = useQuery(api.levels.get, { slug });
+  const history = useQuery(api.levels.history, level?.url ? { url: level.url } : "skip");
   const fastest = useQuery(api.office.fastest, { level: slug });
   const start = useMutation(api.runs.start);
   useOffset();
@@ -53,12 +56,38 @@ export function LevelPage({ slug }: { slug: string }) {
             </section>
           );
         })}
+        {history && history.checkedAt && (
+          <p className="small">
+            Read {history.times === 1 ? "once" : `${history.times} times`}, last on {day(history.checkedAt)}.{" "}
+            {history.times > 1 && history.changes.length === 0 && `Nothing has changed since ${day(history.since!)}.`}
+            {history.latest !== slug && <> <Link to={`/s/${history.latest}`}>See the latest reading</Link></>}
+          </p>
+        )}
+        {history?.changes.map((change) => (
+          <div key={change.at} className="change">
+            <h2 className="group">Changed by {day(change.at)}</h2>
+            {change.added.map((h) => <p key={h.quote}><b>New:</b> “{h.quote}”</p>)}
+            {change.dropped.map((h) => <p key={h.quote}><b>Gone:</b> <s>“{h.quote}”</s></p>)}
+          </div>
+        ))}
         <div className="row">
           <button className="btn solid big" disabled={busy} onClick={act(async () => `/run/${await start({ level: slug, again: lastRun() })}`)}>Start cancelling</button>
           <button className="btn big" disabled={busy} onClick={act(async () => `/race/${await open({ level: slug, key: playerKey() })}`)}>Race friends</button>
           {level.source !== "sample" && <Copy text={location.href} label="Copy link" />}
         </div>
         <Failure>{error}</Failure>
+        {level.url && level.hoops.length > 0 && (
+          <details>
+            <summary>Leave it for real</summary>
+            <ol className="todo">
+              {level.hoops.map((h) => <li key={h.kind}><label><input type="checkbox" /> <span><b>{HOOPS[h.kind].label}.</b> “{h.quote}”</span></label></li>)}
+            </ol>
+            <p className="small">
+              These are the page's own sentences, not advice. Start from <a href={level.url} rel="noreferrer nofollow" target="_blank">their page</a>,
+              and keep whatever they send you as proof.
+            </p>
+          </details>
+        )}
         {level.source !== "sample" && (
           <p className="muted small">
             Playing this doesn't cancel anything for real. Fixed rules picked these sentences, so they can miss things or misread them. Check the page itself

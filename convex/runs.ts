@@ -2,6 +2,7 @@ import { v, ConvexError } from "convex/values";
 import { internalMutation, mutation, query, type MutationCtx } from "./_generated/server";
 import { internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
+import { settleBell } from "./bells";
 import { spend } from "./limits";
 import { findLevel } from "./levels";
 import { accepts, buildGate, buildGates, planGates, RUN_MS, toPublic, type Gate, type GateKind } from "./lib/gates";
@@ -112,6 +113,8 @@ export const get = query({
       wrong: run.wrong,
       startAt: run.startAt,
       deadline: run.deadline,
+      bookedAt: run._creationTime,
+      endedAt: run.endedAt ?? null,
       holdAt: run.holdAt ?? null,
       ms: run.ms ?? null,
       stuckOn: last.kind,
@@ -132,6 +135,7 @@ async function finish(ctx: MutationCtx, run: Doc<"runs">, status: "escaped" | "c
     holdAt: undefined,
     chargeId: undefined,
   });
+  await settleBell(ctx, run, status === "charged");
   await tally(ctx, "out", { seen: 1, trapped: status === "charged" ? 1 : 0 });
   if (status === "charged") {
     await tally(ctx, run.gates[Math.min(run.step, run.gates.length - 1)].kind, { trapped: 1 });

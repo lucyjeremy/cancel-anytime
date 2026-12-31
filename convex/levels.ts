@@ -3,7 +3,8 @@ import { action, internalAction, internalMutation, mutation, query, type QueryCt
 import { internal } from "./_generated/api";
 import { spend } from "./limits";
 import { FEATURED } from "./lib/featured";
-import { readPolicy, RULES_VERSION, type Hoop } from "./lib/policy";
+import { pick, type Found } from "./lib/pick";
+import { counted, readPolicy, RULES_VERSION, type Hoop } from "./lib/policy";
 import { samples, type Level } from "./lib/samples";
 import { hoop } from "./schema";
 
@@ -34,7 +35,7 @@ export const featured = query({
       FEATURED.map(async ({ url, show }) => {
         const row = await ctx.db.query("levels").withIndex("by_url", (q) => q.eq("url", url)).order("desc").first();
         const shown = row && (row.hoops.find((h) => h.kind === show) ?? row.hoops[0]);
-        return shown ? { slug: row.slug, name: row.name, hoops: row.hoops.length, quote: shown.quote } : null;
+        return shown ? { slug: row.slug, name: row.name, hoops: counted(row.hoops), quote: shown.quote } : null;
       }),
     );
     return rows.filter((row) => row !== null);
@@ -108,27 +109,61 @@ export const store = internalMutation({
   handler: (ctx, { name, url, hoops }) => save(ctx, { name, url, hoops: hoops as Hoop[], source: "url" }),
 });
 
-async function scrape(url: URL) {
-  // Firecrawl reads pages without a key up to a small daily cap. A key lifts it.
+/** Firecrawl works without a key up to a small daily cap. A key lifts it. */
+async function firecrawl(path: "scrape" | "search", body: object): Promise<Response | null> {
   const key = process.env.FIRECRAWL_API_KEY;
-  const response = await fetch("https://api.firecrawl.dev/v2/scrape", {
+  const response = await fetch(`https://api.firecrawl.dev/v2/${path}`, {
     method: "POST",
     headers: { "Content-Type": "application/json", ...(key && { Authorization: `Bearer ${key}` }) },
-    body: JSON.stringify({ url: url.href, formats: ["markdown"], onlyMainContent: true, timeout: 30_000 }),
+    body: JSON.stringify(body),
   }).catch(() => null);
   if (response?.status === 429) {
-    console.error("firecrawl limit reached", { keyed: !!key });
+    console.error("firecrawl limit reached", { path, keyed: !!key });
     throw new ConvexError("We've read all the pages we can for now. Paste the text instead.");
   }
+  return response;
+}
+
+export async function readPage(url: URL, fresh = false): Promise<string> {
+  const response = await firecrawl("scrape", {
+    url: url.href, formats: ["markdown"], onlyMainContent: true, timeout: 30_000,
+    // By default Firecrawl may hand back a copy up to two days old.
+    ...(fresh && { maxAge: 0 }),
+  });
   const body = response?.ok ? await response.json().catch(() => null) : null;
-  const text = body?.data?.markdown;
+  const text: unknown = body?.data?.markdown;
   const status = body?.data?.metadata?.statusCode ?? 200;
   if (typeof text !== "string" || !text.trim() || status >= 400) {
     console.error("firecrawl scrape failed", { http: response?.status, page: status });
     throw new ConvexError("We couldn't read that page. Paste its text instead.");
   }
-  return { name: url.hostname.replace(/^(www|helpx?|support|help-centre)\./, ""), url: url.href, hoops: check(text) };
+  return text;
 }
+
+const scrape = async (url: URL, fresh = false) => ({
+  name: url.hostname.replace(/^(www|helpx?|support|help-centre)\./, ""),
+  url: url.href,
+  hoops: check(await readPage(url, fresh)),
+});
+
+/** Finds a company's own cancellation page by name. The player says which one is right. */
+export const find = action({
+  args: { name: v.string() },
+  handler: async (ctx, args): Promise<Found[]> => {
+    const name = args.name.trim().slice(0, 60);
+    if (name.length < 2) throw new ConvexError("Type the name of a company.");
+    await ctx.runMutation(internal.levels.beginFind, {});
+    const response = await firecrawl("search", { query: `${name} how to cancel subscription or membership`, limit: 10, sources: [{ type: "web" }] });
+    const body = response?.ok ? await response.json().catch(() => null) : null;
+    if (!Array.isArray(body?.data?.web)) {
+      console.error("firecrawl search failed", { http: response?.status });
+      throw new ConvexError("The search didn't work. Paste a link or the text instead.");
+    }
+    return pick(name, body.data.web);
+  },
+});
+
+export const beginFind = internalMutation({ args: {}, handler: (ctx) => spend(ctx, "find") });
 
 export const fromUrl = action({
   args: { url: v.string() },
@@ -141,17 +176,67 @@ export const fromUrl = action({
   },
 });
 
-/** Reads the hand-picked pages again. Run by hand: `npm run read-featured`. */
-export const readFeatured = internalAction({
+/** The text the rules are given, for checking them by eye. Run by hand; see docs/accuracy.md. */
+export const textOf = internalAction({ args: { url: v.string() }, handler: (_ctx, { url }) => readPage(new URL(url)) });
+
+/** Spreads the daily reading out, one page every 20 seconds. */
+export const readAll = internalMutation({
   args: {},
-  handler: async (ctx): Promise<string[]> => {
-    const out: string[] = [];
-    for (const { url } of FEATURED) {
-      const page = await scrape(new URL(url));
-      await ctx.runMutation(internal.levels.store, page);
-      out.push(`${page.name}: ${page.hoops.length}`);
+  handler: async (ctx) => {
+    for (const [i, { url }] of FEATURED.entries()) await ctx.scheduler.runAfter(i * 20_000, internal.levels.readAgain, { url });
+  },
+});
+
+/** A page that can't be read today keeps its last good reading, with that reading's date. */
+export const readAgain = internalAction({
+  args: { url: v.string() },
+  handler: async (ctx, { url }): Promise<string> => {
+    try {
+      return await ctx.runMutation(internal.levels.record, await scrape(new URL(url), true));
+    } catch (error) {
+      console.error("daily reading failed", { site: new URL(url).hostname, why: error instanceof ConvexError ? error.data : "error" });
+      return "failed";
     }
-    return out;
+  },
+});
+
+const same = (a: { kind: string; quote: string }[], b: { kind: string; quote: string }[]) =>
+  JSON.stringify(a.map((h) => [h.kind, h.quote])) === JSON.stringify(b.map((h) => [h.kind, h.quote]));
+
+export const record = internalMutation({
+  args: { name: v.string(), url: v.string(), hoops: v.array(hoop) },
+  handler: async (ctx, page) => {
+    const last = await ctx.db.query("levels").withIndex("by_url", (q) => q.eq("url", page.url)).order("desc").first();
+    if (last && last.rules === RULES_VERSION && same(last.hoops, page.hoops)) {
+      await ctx.db.patch(last._id, { checkedAt: Date.now(), checks: (last.checks ?? 1) + 1 });
+      return "unchanged";
+    }
+    await save(ctx, { ...page, hoops: page.hoops as Hoop[], source: "url" });
+    return last && last.rules === RULES_VERSION ? "changed" : "first reading";
+  },
+});
+
+/** Every reading of a page by the current rules, newest first, and what moved between them. */
+export const history = query({
+  args: { url: v.string() },
+  handler: async (ctx, { url }) => {
+    const rows = await ctx.db.query("levels").withIndex("by_url", (q) => q.eq("url", url)).order("desc").take(30);
+    const ours = rows.filter((row) => row.rules === RULES_VERSION);
+    return {
+      latest: ours[0]?.slug ?? null,
+      since: ours.at(-1)?.readAt ?? null,
+      checkedAt: ours[0] ? (ours[0].checkedAt ?? ours[0].readAt) : null,
+      times: ours.reduce((n, row) => n + (row.checks ?? 1), 0),
+      changes: ours.slice(0, -1).map((row, i) => {
+        const before = ours[i + 1].hoops;
+        const quotes = (list: typeof before) => new Set(list.map((h) => h.quote));
+        return {
+          at: row.readAt,
+          added: row.hoops.filter((h) => !quotes(before).has(h.quote)),
+          dropped: before.filter((h) => !quotes(row.hoops).has(h.quote)),
+        };
+      }),
+    };
   },
 });
 

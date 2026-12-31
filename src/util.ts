@@ -91,3 +91,5 @@ const GATE_NAMES: Record<GateKind, string> = {
 
 /** Stored runs keep their step as text, so an old or unknown one still gets a name. */
 export const gateName = (kind: string) => GATE_NAMES[kind as GateKind] ?? "Paperwork";
+
+export const clock = (at: number) => new Date(at).toLocaleTimeString("en-GB");

@@ -8,8 +8,9 @@ import { Missing } from "./App";
 import { leftAt, remember, settle, useAccount, useWalkout } from "./account";
 import { Copy, Failure, Link, Mute, Sheet } from "./parts";
 import { Call } from "./Greg";
+import { Prove } from "./Prove";
 import * as sound from "./sound";
-import { dollars, gateName, go, message, seconds, useNow, useOffset } from "./util";
+import { dollars, clock, gateName, go, message, seconds, useNow, useOffset } from "./util";
 
 type View = NonNullable<FunctionReturnType<typeof api.runs.get>>;
 type Gate = NonNullable<View["gate"]>;
@@ -32,6 +33,7 @@ export function Play({ run, view, after }: { run: Id<"runs">; view: View; after?
   const [error, setError] = useState("");
 
   const running = view.status === "running";
+  const wasRunning = useRef(running);
   useEffect(() => remember(run), [run]);
   useWalkout(run, running, offset);
 
@@ -46,6 +48,14 @@ export function Play({ run, view, after }: { run: Id<"runs">; view: View; after?
     document.title = started ? `${count}s until $49.99` : "Cancel Anytime";
     return () => void (document.title = "Cancel Anytime");
   }, [running, started, count]);
+  // Charged in a tab nobody is looking at: say so in the title until they look.
+  useEffect(() => {
+    if (running || !wasRunning.current || view.status !== "charged" || !document.hidden) return;
+    document.title = "$49.99 charged";
+    const look = () => document.hidden || (document.title = "Cancel Anytime");
+    document.addEventListener("visibilitychange", look);
+    return () => document.removeEventListener("visibilitychange", look);
+  }, [running, view.status]);
 
   if (!running) return <Ending run={run} view={view} after={after} />;
 
@@ -83,6 +93,7 @@ export function Play({ run, view, after }: { run: Id<"runs">; view: View; after?
   return (
     <>
       <Timer left={left} />
+      <Prove run={run} />
       <p role="status" className="quietline">{quiet && "The line's gone quiet. Reconnecting. The clock is still running."}</p>
       <Sheet copies className={`gate at-${gate.kind}`}>
         <div className="gatehead">
@@ -286,6 +297,9 @@ function Ending({ run, view, after }: { run: Id<"runs">; view: View; after?: Rea
           <div><dt>Steps cleared</dt><dd>{view.step} of {view.total}</dd></div>
           <div><dt>Wrong turns</dt><dd>{view.wrong}</dd></div>
           {!!view.heard?.yeses && <div><dt>Times you said yes to Greg</dt><dd>{view.heard.yeses}</dd></div>}
+          {!won && view.endedAt !== null && (
+            <div><dt>Booked, due, charged</dt><dd>{[view.bookedAt, view.deadline, view.endedAt].map(clock).join(", ")}</dd></div>
+          )}
           <div className="total"><dt>Amount due</dt><dd>{won ? "$0.00" : "$49.99"}</dd></div>
           {account && account.charges > (won ? 0 : 1) && <div><dt>Your account so far</dt><dd>{account.charges} charges, {dollars(account.owedCents)}</dd></div>}
         </dl>

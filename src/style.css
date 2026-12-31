@@ -143,6 +143,8 @@ form { display: grid; gap: 1.1rem; }
 .stamp.small { font-size: 1.5rem; border-width: 3px; margin-right: .5rem; transform: rotate(-2deg); }
 .backnote p { font-weight: 600; }
 .backnote:empty, .quietline:empty { position: absolute; }
+.prove { margin: 0 0 -1.4rem; min-height: 1.6rem; }
+.prove .textlink { font-weight: 700; padding: .3rem 0; }
 .quietline { font-weight: 700; color: var(--red); margin-bottom: -1.25rem; }
 @keyframes thump { from { transform: rotate(-9deg) scale(1.7); opacity: 0; } }
 .bill { font: 1.05rem/1.4 var(--type); border-top: 1.5px solid var(--ink); }
@@ -159,3 +161,10 @@ form { display: grid; gap: 1.1rem; }
 .real ul { display: grid; gap: .75rem; }
 .real a { font-weight: 700; }
 .real q { display: block; font: 1rem/1.4 var(--type); }
+.found { display: grid; gap: .75rem; }
+.found ul { display: grid; gap: .6rem; }
+details summary { font-weight: 700; cursor: pointer; padding: .5rem 0; }
+.todo { display: grid; gap: .6rem; margin: .5rem 0 1rem; }
+.todo label { display: flex; gap: .75rem; }
+.todo input { width: 1.25rem; height: 1.25rem; flex: none; margin-top: .15rem; accent-color: var(--ink); }
+.change { font: 1rem/1.4 var(--type); display: grid; gap: .4rem; }

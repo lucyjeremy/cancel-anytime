@@ -26,6 +26,9 @@ export default defineSchema({
     readAt: v.number(),
     /** RULES_VERSION when it was read. */
     rules: v.optional(v.number()),
+    /** Later readings that found the same thing. A different finding gets its own row. */
+    checkedAt: v.optional(v.number()),
+    checks: v.optional(v.number()),
   })
     .index("by_slug", ["slug"])
     .index("by_url", ["url", "readAt"]),
@@ -65,6 +68,9 @@ export default defineSchema({
     wrong: v.number(),
     trapped: v.number(),
   }).index("by_key_and_shard", ["key", "shard"]),
+
+  /** Where to send the bill for one run, kept only until that run ends. */
+  bells: defineTable({ run: v.id("runs"), endpoint: v.string(), p256dh: v.string(), auth: v.string() }).index("by_run", ["run"]),
 
   /** Greg's lines, spoken once by AssemblyAI and kept. */
   clips: defineTable({ text: v.string(), file: v.id("_storage") }).index("by_text", ["text"]),

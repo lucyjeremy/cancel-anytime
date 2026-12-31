@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import * as Sentry from "@sentry/react";
+import type { FunctionReturnType } from "convex/server";
 import { useAction, useMutation, useQuery } from "convex/react";
 import { api } from "../convex/_generated/api";
 import { lastRun, settle, useAccount } from "./account";
@@ -182,39 +183,53 @@ function Ledger() {
   );
 }
 
+type Found = FunctionReturnType<typeof api.levels.find>;
+const isLink = (text: string) => /^https?:\/\//i.test(text) || /^[^\s]+\.[a-z]{2,}(\/|$)/i.test(text);
+
 function FileYourOwn() {
+  const find = useAction(api.levels.find);
   const fromUrl = useAction(api.levels.fromUrl);
   const fromText = useMutation(api.levels.fromText);
   const [paste, setPaste] = useState(false);
-  const [url, setUrl] = useState("");
+  const [what, setWhat] = useState("");
   const [name, setName] = useState("");
   const [text, setText] = useState("");
-  const [busy, setBusy] = useState(false);
+  const [found, setFound] = useState<Found | null>(null);
+  const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
 
-  async function submit(e: FormEvent) {
-    e.preventDefault();
-    setBusy(true);
+  async function work(label: string, job: () => Promise<void>) {
+    setBusy(label);
     setError("");
     try {
-      go(`/s/${paste ? await fromText({ name, text }) : await fromUrl({ url })}`);
+      await job();
     } catch (err) {
       const reason = message(err);
       setError(reason);
-      setBusy(false);
       if (!paste) {
         Sentry.captureMessage("cancellation page not read", { level: "warning", tags: { reason } });
         // The page can't be read, but the player can still paste it.
         if (/paste/i.test(reason)) setPaste(true);
       }
     }
+    setBusy("");
+  }
+  const read = (url: string) => work(`Reading ${new URL(url).hostname}…`, async () => go(`/s/${await fromUrl({ url })}`));
+
+  function submit(e: FormEvent) {
+    e.preventDefault();
+    if (paste) return void work("Reading…", async () => go(`/s/${await fromText({ name, text })}`));
+    const typed = what.trim();
+    setFound(null);
+    if (isLink(typed)) return void work("Reading the page…", async () => go(`/s/${await fromUrl({ url: typed })}`));
+    void work(`Looking for ${typed}'s own page…`, async () => setFound(await find({ name: typed })));
   }
 
   return (
     <Sheet tone="pink" className="own">
-      <h2>Trying to leave something real?</h2>
+      <h2>What are you really trying to leave?</h2>
       <p>
-        Give us the page that explains how to cancel it. We look for 14 kinds of hoop, quote the sentence
+        Type a company. We find its own cancellation page, look for 14 kinds of hoop, quote the sentence
         behind each one, and build a level from them.
       </p>
       <form onSubmit={submit}>
@@ -229,19 +244,35 @@ function FileYourOwn() {
             </label>
           </>
         ) : (
-          <label className="field">Address of the cancellation page
-            <input required value={url} onChange={(e) => setUrl(e.target.value)} inputMode="url" autoCapitalize="none"
-              placeholder="help.example.com/how-to-cancel" />
+          <label className="field">Company, or a link to its cancellation page
+            <input required value={what} onChange={(e) => { setWhat(e.target.value); setFound(null); }} autoCapitalize="none"
+              autoComplete="off" maxLength={2000} placeholder="Adobe" />
           </label>
         )}
         <div className="row">
-          <button className="btn solid" disabled={busy}>{busy ? "Reading…" : "Find the hoops"}</button>
+          <button className="btn solid" disabled={!!busy}>{busy || "Find the hoops"}</button>
           <button type="button" className="textlink" onClick={() => { setPaste(!paste); setError(""); }}>
-            {paste ? "Use a link instead" : "Paste the text instead"}
+            {paste ? "Search or use a link instead" : "Paste the text instead"}
           </button>
         </div>
         <Failure>{error}</Failure>
       </form>
+      {!paste && found && (
+        <div role="status" className="found">
+          {found.length === 0
+            ? <p>We couldn't find a cancellation page on a site called “{what.trim()}”. Try the name in its web address, or paste a link.</p>
+            : <>
+                <p>Is this the one?</p>
+                <ul>
+                  {found.map((page) => (
+                    <li key={page.url}>
+                      <button className="btn" disabled={!!busy} onClick={() => void read(page.url)}>{page.site}</button> {page.title}
+                    </li>
+                  ))}
+                </ul>
+              </>}
+        </div>
+      )}
     </Sheet>
   );
 }

@@ -8,9 +8,14 @@
  * @module
  */
 
+import type * as bells from "../bells.js";
+import type * as bill from "../bill.js";
+import type * as crons from "../crons.js";
 import type * as levels from "../levels.js";
 import type * as lib_featured from "../lib/featured.js";
 import type * as lib_gates from "../lib/gates.js";
+import type * as lib_greg from "../lib/greg.js";
+import type * as lib_pick from "../lib/pick.js";
 import type * as lib_policy from "../lib/policy.js";
 import type * as lib_rng from "../lib/rng.js";
 import type * as lib_samples from "../lib/samples.js";
@@ -27,9 +32,14 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  bells: typeof bells;
+  bill: typeof bill;
+  crons: typeof crons;
   levels: typeof levels;
   "lib/featured": typeof lib_featured;
   "lib/gates": typeof lib_gates;
+  "lib/greg": typeof lib_greg;
+  "lib/pick": typeof lib_pick;
   "lib/policy": typeof lib_policy;
   "lib/rng": typeof lib_rng;
   "lib/samples": typeof lib_samples;

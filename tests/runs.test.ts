@@ -1,9 +1,13 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { api, internal } from "../convex/_generated/api";
 import type { Id } from "../convex/_generated/dataModel";
+import { isPushService } from "../convex/bells";
 import { FEATURED } from "../convex/lib/featured";
 import { cleanUrl } from "../convex/levels";
 import { backend } from "./setup";
+
+const push = vi.hoisted(() => vi.fn());
+vi.mock("web-push", () => ({ sendNotification: push }));
 
 type T = ReturnType<typeof backend>;
 beforeEach(() => void vi.useFakeTimers());
@@ -160,6 +164,66 @@ describe("the call", () => {
   });
 });
 
+describe("proving it", () => {
+  const bell = { endpoint: "https://fcm.googleapis.com/fcm/send/abc", p256dh: "B".repeat(87), auth: "A".repeat(22) };
+  beforeEach(() => {
+    push.mockReset().mockResolvedValue({});
+    vi.stubEnv("VAPID_PUBLIC_KEY", "public");
+    vi.stubEnv("VAPID_PRIVATE_KEY", "private");
+    vi.stubEnv("CONVEX_SITE_URL", "https://example.com");
+  });
+  const bells = (t: T) => t.run((ctx) => ctx.db.query("bells").collect());
+
+  test("a charged run rings once, then forgets the address", async () => {
+    const t = backend();
+    const run = await t.mutation(api.runs.start, { quick: true, level: "flexhaus" });
+    expect(await t.mutation(api.bells.hang, { run, ...bell })).toBe(true);
+    expect(await t.mutation(api.bells.hang, { run, ...bell })).toBe(true);
+    await settle(t);
+    expect(push).toHaveBeenCalledTimes(1);
+    expect(JSON.parse(push.mock.calls[0][1])).toEqual({ run, level: "Flexhaus Gym" });
+    expect(await bells(t)).toEqual([]);
+  });
+
+  test("getting out takes the bell down without ringing it", async () => {
+    const t = backend();
+    const run = await t.mutation(api.runs.start, { quick: true, level: "flexhaus" });
+    await t.mutation(api.bells.hang, { run, ...bell });
+    while ((await solve(t, run)) !== "escaped");
+    await settle(t);
+    expect(push).not.toHaveBeenCalled();
+    expect(await bells(t)).toEqual([]);
+  });
+
+  test("a failed notification doesn't touch the run", async () => {
+    push.mockRejectedValue(Object.assign(new Error(), { statusCode: 410 }));
+    const t = backend();
+    const run = await t.mutation(api.runs.start, { quick: true, level: "flexhaus" });
+    await t.mutation(api.bells.hang, { run, ...bell });
+    await settle(t);
+    expect((await t.query(api.runs.get, { run }))!.status).toBe("charged");
+  });
+
+  test("a real company is never said to have charged anyone", async () => {
+    const t = backend();
+    const level = await t.mutation(api.levels.fromText, { name: "acme.com", text: "To cancel, call us." });
+    const run = await t.mutation(api.runs.start, { quick: true, level });
+    await t.mutation(api.bells.hang, { run, ...bell });
+    await settle(t);
+    expect(JSON.parse(push.mock.calls[0][1]).level).toBe("The acme.com level");
+  });
+
+  test.each([
+    "http://fcm.googleapis.com/x", "https://evil.com/x", "https://fcm.googleapis.com.evil.com/x", "https://fcm.googleapis.com:444/x",
+    "https://a@fcm.googleapis.com/x", "https://notify.windows.com.evil.com", "http://169.254.169.254", "nonsense",
+  ])("won't send to %s", (url) => expect(isPushService(url)).toBe(false));
+  test("knows the real services", () => {
+    for (const url of [bell.endpoint, "https://updates.push.services.mozilla.com/wpush/v2/x", "https://web.push.apple.com/x", "https://wns2-by3p.notify.windows.com/w/?token=x"]) {
+      expect(isPushService(url)).toBe(true);
+    }
+  });
+});
+
 describe("your account", () => {
   test("remembers what you owe and keeps your name, for run ids you hold", async () => {
     const t = backend();
@@ -267,6 +331,39 @@ describe("making a level", () => {
     expect(await t.query(api.levels.featured, {})).toEqual([]);
     await t.action(api.levels.fromUrl, { url: FEATURED[0].url });
     expect(await t.query(api.levels.featured, {})).toMatchObject([{ hoops: 1, quote: "To cancel, call us on Tuesday." }]);
+  });
+
+  test("finds a company's own page by name", async () => {
+    const t = backend();
+    const fetch = vi.fn(async (_url: string, _init: RequestInit) => Response.json({ data: { web: [
+      { url: "https://howtocancel.blog/acme", title: "How to cancel Acme" },
+      { url: "https://help.acme.com/cancel-your-plan", title: "Cancel your plan" },
+    ] } }));
+    vi.stubGlobal("fetch", fetch);
+    expect(await t.action(api.levels.find, { name: " Acme " })).toEqual([
+      { url: "https://help.acme.com/cancel-your-plan", site: "help.acme.com", title: "Cancel your plan" },
+    ]);
+    expect(fetch.mock.calls[0][0]).toBe("https://api.firecrawl.dev/v2/search");
+    vi.stubGlobal("fetch", async () => new Response("", { status: 500 }));
+    await expect(t.action(api.levels.find, { name: "Acme" })).rejects.toThrow("Paste");
+  });
+
+  test("daily readings: same page counts up, a changed page keeps both, a failed one keeps the last", async () => {
+    const t = backend();
+    const url = FEATURED[0].url;
+    const page = (markdown: string) => vi.stubGlobal("fetch", async () => Response.json({ data: { markdown } }));
+    const read = () => t.action(internal.levels.readAgain, { url });
+    page("To cancel, call us on Tuesday.");
+    expect(await read()).toBe("first reading");
+    vi.advanceTimersByTime(86_400_000);
+    expect(await read()).toBe("unchanged");
+    vi.advanceTimersByTime(86_400_000);
+    page("To cancel, send a signed letter.");
+    expect(await read()).toBe("changed");
+    vi.stubGlobal("fetch", async () => new Response("", { status: 500 }));
+    expect(await read()).toBe("failed");
+    const history = await t.query(api.levels.history, { url });
+    expect(history).toMatchObject({ times: 3, changes: [{ added: [{ kind: "mail" }], dropped: [{ kind: "phone" }] }] });
   });
 
   test("works without a key, and says to paste once the daily cap is hit", async () => {
