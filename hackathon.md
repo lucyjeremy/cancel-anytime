@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** universal-3-5-pro (AssemblyAI speech to text) and AssemblyAI text to speech. No model decides anything in the game.
 - **Started:** 2026-12-31T12:34:45Z
-- **Last updated:** 2026-12-31T16:25:20Z
+- **Last updated:** 2026-12-31T16:46:53Z
 
 ## Partner evidence
 
@@ -75,3 +75,9 @@ players can start with their voice. Before he heard anything we committed 40 lin
 get: 37 came out as expected, all ten yeses were caught and nobody was renewed by mistake. A spoken answer comes
 back in about 0.25 seconds (`docs/voice.md`). Testing also found that "I don't want to stay" counted as staying,
 which is fixed (`convex/lib/greg.ts`).
+
+### 2026-12-31 - working tree
+Made a 58-second video from the live site: a spoken "yes" that renews the plan, the false ending, the closed tab,
+a real company's page and a two-phone race. The player's voice and Greg's are synthetic, and the call went
+through AssemblyAI for real. Recording it showed the start button sliding when Greg's speech bubble grew, now
+fixed (`src/style.css`). Players can also switch to the microphone in the middle of a call (`src/Greg.tsx`).

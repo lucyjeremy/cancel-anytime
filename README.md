@@ -5,6 +5,10 @@ you close the tab.**
 
 Play it: **https://usable-ocelot-345.convex.site** (pretend money, no sign-up)
 
+Watch it: **[58 seconds, with sound](https://usable-ocelot-345.convex.site/demo.mp4)**
+
+![Someone closes the tab. One minute later the front page says: While you were out, charged $49.99](docs/closed-tab.gif)
+
 ![The front page, with Greg from Retention at the door](docs/home.png)
 
 ## Try it in 60 seconds
