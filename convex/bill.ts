@@ -14,7 +14,8 @@ export const send = internalAction({
     if (!VAPID_PUBLIC_KEY || !VAPID_PRIVATE_KEY) return;
     try {
       await sendNotification({ endpoint, keys: { p256dh, auth } }, JSON.stringify({ run, level }), {
-        TTL: 600,
+        // Someone who quit the browser too still gets it when they open it again.
+        TTL: 86_400,
         urgency: "high",
         timeout: 10_000,
         vapidDetails: { subject: CONVEX_SITE_URL!, publicKey: VAPID_PUBLIC_KEY, privateKey: VAPID_PRIVATE_KEY },
