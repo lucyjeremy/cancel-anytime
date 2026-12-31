@@ -1,0 +1,76 @@
+import { defineSchema, defineTable } from "convex/server";
+import { v } from "convex/values";
+
+export const hoop = v.object({ kind: v.string(), quote: v.string() });
+export const gate = v.object({
+  kind: v.string(),
+  title: v.string(),
+  body: v.string(),
+  quote: v.optional(v.string()),
+  hoop: v.optional(v.string()),
+  options: v.optional(v.array(v.object({ id: v.string(), label: v.string(), loud: v.boolean() }))),
+  phrase: v.optional(v.string()),
+  holdMs: v.optional(v.number()),
+  answer: v.string(),
+});
+
+export default defineSchema({
+  /** Levels made from a real page or pasted text. Samples live in code. */
+  levels: defineTable({
+    slug: v.string(),
+    name: v.string(),
+    source: v.union(v.literal("url"), v.literal("text")),
+    url: v.optional(v.string()),
+    hoops: v.array(hoop),
+    readAt: v.number(),
+  })
+    .index("by_slug", ["slug"])
+    .index("by_url", ["url", "readAt"]),
+
+  runs: defineTable({
+    level: v.string(),
+    levelName: v.string(),
+    player: v.string(),
+    seed: v.number(),
+    status: v.union(v.literal("running"), v.literal("escaped"), v.literal("charged")),
+    gates: v.array(gate),
+    step: v.number(),
+    wrong: v.number(),
+    startAt: v.number(),
+    deadline: v.number(),
+    holdAt: v.optional(v.number()),
+    /** The scheduled charge. Escaping cancels it. */
+    chargeId: v.optional(v.id("_scheduled_functions")),
+    endedAt: v.optional(v.number()),
+    ms: v.optional(v.number()),
+    race: v.optional(v.id("races")),
+  })
+    .index("by_status_and_startAt", ["status", "startAt"])
+    .index("by_endedAt", ["endedAt"])
+    .index("by_level_status_ms", ["level", "status", "ms"])
+    .index("by_race", ["race"]),
+
+  /** Sharded counters: how often each gate is met, fluffed, and fatal. */
+  tallies: defineTable({
+    key: v.string(),
+    shard: v.number(),
+    seen: v.number(),
+    wrong: v.number(),
+    trapped: v.number(),
+  }).index("by_key_and_shard", ["key", "shard"]),
+
+  races: defineTable({
+    code: v.string(),
+    level: v.string(),
+    seed: v.number(),
+    startAt: v.optional(v.number()),
+  }).index("by_code", ["code"]),
+
+  racers: defineTable({
+    race: v.id("races"),
+    key: v.string(),
+    player: v.string(),
+    host: v.boolean(),
+    run: v.optional(v.id("runs")),
+  }).index("by_race_and_key", ["race", "key"]),
+});

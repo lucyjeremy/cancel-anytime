@@ -1,0 +1,36 @@
+name: Check and deploy
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+  deploy:
+    needs: check
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    concurrency: production
+    env:
+      CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY }}
+      VITE_SENTRY_DSN: ${{ vars.VITE_SENTRY_DSN }}
+    steps:
+      - if: env.CONVEX_DEPLOY_KEY == ''
+        run: echo "::notice::Not deployed. Add the CONVEX_DEPLOY_KEY repository secret, then run this workflow again."
+      - if: env.CONVEX_DEPLOY_KEY != ''
+        uses: actions/checkout@v4
+      - if: env.CONVEX_DEPLOY_KEY != ''
+        uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - if: env.CONVEX_DEPLOY_KEY != ''
+        run: npm ci && npm run deploy

@@ -1,0 +1,156 @@
+import { useState, type FormEvent } from "react";
+import { useAction, useMutation, useQuery } from "convex/react";
+import { api } from "../convex/_generated/api";
+import { Failure, Link, Sheet } from "./parts";
+import { dollars, GATE_NAMES, go, message, seconds } from "./util";
+
+export function Home() {
+  const samples = useQuery(api.levels.list, {});
+  const start = useMutation(api.runs.start);
+  const [choice, setChoice] = useState("flexhaus");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  async function begin() {
+    setBusy(true);
+    setError("");
+    try {
+      go(`/run/${await start({ level: choice })}`);
+    } catch (e) {
+      setError(message(e));
+      setBusy(false);
+    }
+  }
+
+  return (
+    <main className="desk home">
+      <Sheet copies className="hero">
+        <h1 className="wordmark">Cancel<br />Anytime</h1>
+        <p className="lead">
+          You have 60 seconds to cancel a subscription. If you don't, the server charges you $49.99,
+          even if you close the tab.
+        </p>
+        <fieldset className="choices">
+          <legend>I would like to stop paying</legend>
+          {samples?.map((s) => (
+            <label key={s.slug} className="choice">
+              <input type="radio" name="level" checked={choice === s.slug} onChange={() => setChoice(s.slug)} />
+              <span><b>{s.name}</b><small>{s.tagline}</small></span>
+            </label>
+          )) ?? <p className="muted waiting">Fetching the paperwork…</p>}
+        </fieldset>
+        <div className="row">
+          <button className="btn solid big" onClick={begin} disabled={busy || !samples}>
+            {busy ? "Starting the clock…" : "Start cancelling"}
+          </button>
+          <Link to={`/s/${choice}`}>Read the policy or race a friend</Link>
+        </div>
+        <Failure>{error}</Failure>
+        <p className="muted small">Pretend money and made-up companies. The tactics are real.</p>
+      </Sheet>
+      <Ledger />
+      <FileYourOwn />
+    </main>
+  );
+}
+
+function Ledger() {
+  const ledger = useQuery(api.office.ledger, {});
+  if (!ledger) return <Sheet tone="canary" className="ledger"><p className="waiting">Opening the ledger…</p></Sheet>;
+  const worst = Math.max(1, ...ledger.gates.map((g) => g.wrong + g.trapped));
+  return (
+    <Sheet tone="canary" className="ledger">
+      <h2>The ledger</h2>
+      <p className="figure">{dollars(ledger.chargedCents)}</p>
+      <p>
+        charged to {ledger.charged} of {ledger.started} {ledger.started === 1 ? "person" : "people"} who tried to leave.{" "}
+        <b>{ledger.inside === 0 ? "Nobody is" : ledger.inside === 1 ? "1 person is" : `${ledger.inside}${ledger.inside === 200 ? "+" : ""} people are`} inside right now.</b>
+      </p>
+      {ledger.gates.length > 0 && (
+        <>
+          <h3>Where people get stuck</h3>
+          <ul className="bars">
+            {ledger.gates.slice(0, 6).map((g) => (
+              <li key={g.kind}>
+                <span>{GATE_NAMES[g.kind]}</span>
+                <span className="track"><i style={{ width: `${((g.wrong + g.trapped) / worst) * 100}%` }} /></span>
+                <span className="num">{g.wrong + g.trapped}</span>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      <h3>Latest departures</h3>
+      {ledger.recent.length === 0 ? <p>Nobody has tried yet. You'd be first.</p> : (
+        <ul className="recent">
+          {ledger.recent.map((r) => (
+            <li key={r.id}>
+              <b>{r.player}</b>{" "}
+              {r.status === "escaped"
+                ? <>left {r.level} in {seconds(r.ms)}</>
+                : <><em>charged</em> by {r.level}, stuck at {GATE_NAMES[r.stuckOn].toLowerCase()}</>}
+            </li>
+          ))}
+        </ul>
+      )}
+    </Sheet>
+  );
+}
+
+function FileYourOwn() {
+  const fromUrl = useAction(api.levels.fromUrl);
+  const fromText = useMutation(api.levels.fromText);
+  const [paste, setPaste] = useState(false);
+  const [url, setUrl] = useState("");
+  const [name, setName] = useState("");
+  const [text, setText] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setError("");
+    try {
+      go(`/s/${paste ? await fromText({ name, text }) : await fromUrl({ url })}`);
+    } catch (err) {
+      setError(message(err));
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Sheet tone="pink" className="own">
+      <h2>Trying to leave something real?</h2>
+      <p>
+        Give us the page that explains how to cancel it. We find every hoop, quote the sentence it came
+        from, and turn the lot into a level.
+      </p>
+      <form onSubmit={submit}>
+        {paste ? (
+          <>
+            <label className="field">What is it?
+              <input value={name} onChange={(e) => setName(e.target.value)} maxLength={40} placeholder="My gym" />
+            </label>
+            <label className="field">Cancellation policy
+              <textarea required rows={6} value={text} onChange={(e) => setText(e.target.value)} maxLength={60000}
+                placeholder="To cancel, call us between…" />
+            </label>
+          </>
+        ) : (
+          <label className="field">Address of the cancellation page
+            <input required value={url} onChange={(e) => setUrl(e.target.value)} inputMode="url" autoCapitalize="none"
+              placeholder="help.example.com/how-to-cancel" />
+          </label>
+        )}
+        <div className="row">
+          <button className="btn solid" disabled={busy}>{busy ? "Reading…" : "Find the hoops"}</button>
+          <button type="button" className="textlink" onClick={() => { setPaste(!paste); setError(""); }}>
+            {paste ? "Use a link instead" : "Paste the text instead"}
+          </button>
+        </div>
+        <Failure>{error}</Failure>
+      </form>
+    </Sheet>
+  );
+}

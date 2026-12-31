@@ -1,0 +1,79 @@
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { useMutation } from "convex/react";
+import { ConvexError } from "convex/values";
+import * as Sentry from "@sentry/react";
+import { api } from "../convex/_generated/api";
+
+const listeners = new Set<() => void>();
+export function go(path: string) {
+  history.pushState(null, "", path);
+  scrollTo(0, 0);
+  listeners.forEach((l) => l());
+}
+export function usePath() {
+  return useSyncExternalStore(
+    (l) => {
+      listeners.add(l);
+      addEventListener("popstate", l);
+      return () => { listeners.delete(l); removeEventListener("popstate", l); };
+    },
+    () => location.pathname,
+  );
+}
+
+/** Milliseconds to add to this computer's clock to get the server's. */
+export function useOffset() {
+  const clock = useMutation(api.runs.clock);
+  const [offset, setOffset] = useState<number | null>(null);
+  useEffect(() => {
+    let on = true;
+    const sent = Date.now();
+    clock({}).then(
+      (server) => on && setOffset(server - (sent + Date.now()) / 2),
+      () => on && setOffset(0),
+    );
+    return () => { on = false; };
+  }, [clock]);
+  return offset;
+}
+
+export function useNow(offset: number | null, running: boolean) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!running) return;
+    const id = setInterval(() => setNow(Date.now()), 100);
+    return () => clearInterval(id);
+  }, [running]);
+  return now + (offset ?? 0);
+}
+
+export function playerKey() {
+  try {
+    const saved = localStorage.getItem("racer");
+    if (saved) return saved;
+    const key = crypto.randomUUID();
+    localStorage.setItem("racer", key);
+    return key;
+  } catch {
+    return (memoryKey ??= crypto.randomUUID());
+  }
+}
+let memoryKey: string | undefined;
+
+export function message(error: unknown) {
+  if (error instanceof ConvexError) {
+    if (typeof error.data === "string") return error.data;
+    if (error.data?.kind === "RateLimited") return "The office is swamped. Try again in a minute.";
+  }
+  Sentry.captureException(error);
+  return "That didn't go through. Try again.";
+}
+
+export const seconds = (ms: number) => (ms / 1000).toFixed(1) + "s";
+export const dollars = (cents: number) =>
+  (cents / 100).toLocaleString("en-US", { style: "currency", currency: "USD" });
+
+export const GATE_NAMES: Record<string, string> = {
+  maze: "Hidden link", hold: "Phone queue", letter: "Written letter", window: "Notice period",
+  reason: "Exit survey", offer: "Retention offer", negative: "Double negative", shame: "Guilt trip",
+};

@@ -1,0 +1,163 @@
+/**
+ * Plays the game in a real browser against the real convex/ functions.
+ *   npm run e2e            needs Playwright and a Chromium
+ * Screenshots land in $SHOTS when it is set.
+ */
+import { spawn, execFileSync } from "node:child_process";
+import { createRequire } from "node:module";
+import assert from "node:assert/strict";
+const require = createRequire(import.meta.url);
+let playwright;
+try { playwright = require("playwright"); }
+catch { playwright = require(execFileSync("npm", ["root", "-g"]).toString().trim() + "/playwright"); }
+
+const bin = (name) => `node_modules/.bin/${name}`;
+execFileSync(bin("vite"), ["build", "--mode", "e2e", "--outDir", "dist/e2e", "--logLevel", "warn"], { stdio: "inherit" });
+const kids = [
+  spawn(bin("vitest"), ["run", "--config", "tests/e2e/vitest.config.ts"], { stdio: "ignore" }),
+  spawn(bin("vite"), ["preview", "--outDir", "dist/e2e", "--port", "4311", "--strictPort", "--host", "127.0.0.1"], { stdio: "ignore" }),
+];
+const base = "http://127.0.0.1:4311";
+const up = async (url) => {
+  for (let i = 0; i < 100; i++) {
+    if (await fetch(url).then(() => true, () => false)) return;
+    await new Promise((r) => setTimeout(r, 100));
+  }
+  throw new Error(`${url} did not start`);
+};
+
+const RIGHT = /^(End membership|Leave [A-Z].*|Stop my plan|.*Continue cancelling|Decline offer and keep cancelling|(Yes|No)\. I am leaving|Yes, cancel .*|\d+ Open)$/;
+
+async function solve(page) {
+  const step = await page.locator(".gatehead span").nth(1).innerText();
+  if (await page.locator(".hold").count()) {
+    await page.locator(".hold").hover();
+    await page.mouse.down();
+  } else if (await page.locator(".gate .phrase").count()) {
+    await page.getByLabel("Your letter").fill(await page.locator(".phrase").innerText());
+    await page.getByRole("button", { name: "Post letter" }).click();
+  } else {
+    // "Leave a review" is a decoy that looks right.
+    const right = page.locator(".options button").filter({ hasText: RIGHT }).filter({ hasNotText: "Leave a review" });
+    assert.equal(await right.count(), 1, `one right answer at ${step}`);
+    await right.click();
+  }
+  await page.waitForFunction((s) => document.querySelectorAll(".gatehead span")[1]?.textContent !== s, step, { timeout: 9000 });
+  await page.mouse.up();
+}
+async function escape(page, shot) {
+  await page.locator(".gatehead").waitFor();
+  while (await page.locator(".gatehead").count()) {
+    await shot?.(await page.locator(".gate").getAttribute("class"));
+    await solve(page);
+  }
+  assert.match(await page.locator(".stamp").innerText(), /Cancelled/i);
+}
+
+let failed = false;
+const browser = await playwright.chromium.launch();
+try {
+  await Promise.all([up("http://127.0.0.1:4310"), up(base)]);
+  const problems = [];
+  const open = async (options = {}) => {
+    const page = await (await browser.newContext({ viewport: { width: 1280, height: 900 }, ...options })).newPage();
+    page.on("pageerror", (e) => problems.push(String(e)));
+    page.on("console", (m) => m.type() === "error" && problems.push(m.text()));
+    return page;
+  };
+  const snap = (page, name) => process.env.SHOTS && page.screenshot({ path: `${process.env.SHOTS}/${name}.png`, fullPage: true });
+  const fits = async (page) => assert.ok(
+    await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `sideways scroll at ${page.url()}`);
+  const phone = { viewport: { width: 375, height: 740 }, hasTouch: true, isMobile: true };
+
+  const flows = {
+    async "win on desktop, after letting go of the phone too soon"() {
+      const page = await open();
+      await page.goto(base);
+      await page.getByRole("button", { name: "Start cancelling" }).click();
+      await page.locator(".hold").click(); // too short: nothing happens
+      assert.match(await page.locator(".gatehead").innerText(), /Step 1 of/);
+      await escape(page, (c) => snap(page, `desk-${c.split("at-").pop()}`));
+      await snap(page, "desk-won");
+      assert.match(await page.locator(".bill .total").innerText(), /\$0\.00/);
+    },
+    async "phone: wrong answer sends you back, then the server charges you"() {
+      const page = await open(phone);
+      await page.goto(base);
+      await page.getByText("Noodle Crate").click();
+      await fits(page);
+      await page.getByRole("button", { name: "Start cancelling" }).click();
+      await solve(page);
+      await page.locator(".options button").filter({ hasNotText: RIGHT }).first().click();
+      await page.getByText("Welcome back!").waitFor();
+      await snap(page, "phone-back");
+      assert.match(await page.locator(".gatehead").innerText(), /Step 1 of/);
+      while (await page.locator(".gatehead").count()) {
+        const c = await page.locator(".gate").getAttribute("class");
+        await fits(page);
+        if (c.includes("at-shame")) break;
+        await solve(page);
+      }
+      await snap(page, "phone-shame");
+      await page.getByText("Thank you for staying").waitFor({ timeout: 65_000 });
+      await fits(page);
+      await snap(page, "phone-charged");
+      await page.goto(base);
+      await page.locator(".recent li").first().waitFor();
+      await snap(page, "phone-home");
+      const desk = await open();
+      await desk.goto(base);
+      await desk.locator(".recent li").first().waitFor();
+      await snap(desk, "desk-home");
+    },
+    async "pasted policy becomes a level"() {
+      const page = await open(phone);
+      await page.goto(base);
+      await page.getByRole("button", { name: "Paste the text instead" }).click();
+      await page.getByLabel("What is it?").fill("My gym");
+      await page.getByLabel("Cancellation policy").fill("To cancel, visit the front desk of your home club.\nAn early termination fee applies if you cancel in the first year.");
+      await page.getByRole("button", { name: "Find the hoops" }).click();
+      await page.getByText("2 hoops found").waitFor();
+      await fits(page);
+      await snap(page, "phone-level");
+      await page.getByRole("button", { name: "Start cancelling" }).click();
+      await escape(page, (c) => snap(page, `phone-${c.split("at-").pop()}`));
+    },
+    async "two people race"() {
+      const [a, b] = await Promise.all([open(), open(phone)]);
+      await a.goto(`${base}/s/morning-crumb`);
+      await a.getByRole("button", { name: "Race friends" }).click();
+      await a.waitForURL(/race/);
+      await b.goto(a.url());
+      await a.getByRole("button", { name: "Start for all 2" }).waitFor();
+      await snap(a, "desk-race-lobby");
+      await a.getByRole("button", { name: "Start for all 2" }).click();
+      await a.locator(".gatehead").waitFor();
+      await solve(a);
+      await b.locator(".racers .num", { hasText: "1/" }).waitFor();
+      await snap(b, "phone-race");
+      await Promise.all([escape(a), escape(b)]);
+      await a.waitForFunction(() => document.querySelectorAll(".racers i.escaped").length === 2);
+      await snap(a, "desk-race-won");
+    },
+    async "keyboard only"() {
+      const page = await open();
+      await page.goto(`${base}/s/flexhaus`);
+      await page.getByRole("button", { name: "Start cancelling" }).press("Enter");
+      await page.locator(".hold").focus();
+      await page.keyboard.down(" ");
+      await page.getByText("Step 2 of").waitFor({ timeout: 9000 });
+      await page.keyboard.up(" ");
+    },
+  };
+  const results = await Promise.allSettled(Object.values(flows).map((run) => run()));
+  results.forEach((r, i) => {
+    console.log(r.status === "fulfilled" ? "ok  " : "FAIL", Object.keys(flows)[i]);
+    if (r.status === "rejected") { failed = true; console.log("    ", r.reason?.stack ?? r.reason); }
+  });
+  if (problems.length) { failed = true; console.log("Browser errors:", problems); }
+} finally {
+  await browser.close();
+  kids.forEach((k) => k.kill());
+}
+process.exit(failed ? 1 : 0);
