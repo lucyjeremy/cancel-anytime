@@ -2,23 +2,23 @@
 
 - **Project:** Cancel Anytime
 - **Event:** Build Break
-- **What it does:** A game where you have 60 seconds to cancel a subscription before the server charges you pretend money, with levels built from real cancellation pages.
+- **What it does:** A game where joining takes one click and you have 60 seconds to cancel before the server charges you pretend money, even if you close the tab. Levels can be built from real cancellation pages.
 - **Live app:** https://usable-ocelot-345.convex.site
 - **Repo:** https://github.com/lucyjeremy/cancel-anytime
 - **Frontend:** Convex static hosting
 - **Convex deployment:** https://usable-ocelot-345.convex.cloud
 - **Components:** @convex-dev/static-hosting, @convex-dev/rate-limiter
 - **Partner stack:** convex, firecrawl, sentry
-- **Convex features:** schema, indexes, queries, mutations, actions, scheduled functions, realtime queries
+- **Convex features:** schema, indexes, queries, mutations, actions, Node actions, scheduled functions, crons, file storage, realtime queries
 - **Auth:** none
 - **AI models:** none
 - **Started:** 2026-12-31T12:34:45Z
-- **Last updated:** 2026-12-31T13:38:44Z
+- **Last updated:** 2026-12-31T15:49:10Z
 
 ## Partner evidence
 
 - **Convex:** runs, scheduled charges, races, public ledger, rate limits, site hosting (`convex/runs.ts`, `convex/races.ts`, `convex/office.ts`, `convex/convex.config.ts`)
-- **Firecrawl:** reads a cancellation page into text for the rule engine; works without a key up to a daily cap, and `FIRECRAWL_API_KEY` lifts it (`convex/levels.ts`)
+- **Firecrawl:** finds a company's own cancellation page by name, reads it, and rereads five featured pages daily; works without a key up to a daily cap, and `FIRECRAWL_API_KEY` lifts it (`convex/levels.ts`, `convex/lib/pick.ts`, `convex/crons.ts`)
 - **Sentry:** browser errors, page reads that fail, and a span per answer, off until `VITE_SENTRY_DSN` is set (`src/main.tsx`, `src/Run.tsx`, `src/Home.tsx`)
 
 ## Log
@@ -45,3 +45,19 @@ charge a fee", numbered steps under a heading, and sentences about changing a pl
 phone queue also works with a single tap (`src/Run.tsx`). A burst of simultaneous starts on the live site hit
 write conflicts, so the counters and the shared limit are sharded, and each address has its own allowance
 (`convex/limits.ts`, `convex/runs.ts`).
+
+### 2026-12-31 - d2ceaf1
+Made the closed tab pay off. The browser remembers your runs and the front page greets you with the charge
+(`src/account.ts`, `runs.account`). "Prove it" sends the bill as a Web Push notification from the mutation that
+charges you, to browser push services only (`convex/bells.ts`, `convex/bill.ts`, `public/sw.js`). Not yet seen
+arriving on a real device.
+
+Greg from Retention now answers the phone, and "yes" renews you (`convex/lib/greg.ts`). Typed answers are live.
+The spoken route through AssemblyAI is built and tested with a pretend microphone and a stand-in service
+(`convex/voice.ts`, `src/mic.ts`), and stays hidden until a key is set.
+
+Firecrawl search finds a company's page by name, and a cron rereads the featured pages daily. Levels from real
+pages lost their padding: every step has its sentence, except one closing button marked as ours
+(`convex/lib/gates.ts`). Tested the rules on pages they had never seen: 34 of 58 hoops found with 6 wrong, then
+37 of 55 with 9 wrong after a round of fixes (`docs/accuracy.md`). That testing used up Firecrawl's daily
+allowance without a key, so reading new pages was down for the rest of the day.

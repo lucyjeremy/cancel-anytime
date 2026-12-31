@@ -38,7 +38,7 @@ export const featured = query({
         return shown ? { slug: row.slug, name: row.name, hoops: counted(row.hoops), quote: shown.quote } : null;
       }),
     );
-    return rows.filter((row) => row !== null);
+    return rows.filter((row) => row !== null).sort((a, b) => b.hoops - a.hoops);
   },
 });
 

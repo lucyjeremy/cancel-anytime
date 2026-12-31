@@ -157,7 +157,7 @@ function RealPages() {
       <ul>
         {pages.map((page) => (
           <li key={page.slug}>
-            <Link to={`/s/${page.slug}`}>{page.name}</Link> {page.hoops} {page.hoops === 1 ? "hoop" : "hoops"}
+            <Link to={`/s/${page.slug}`}>{page.name}</Link> {page.hoops === 0 ? "lets you go" : `${page.hoops} ${page.hoops === 1 ? "hoop" : "hoops"}`}
             <q>{page.quote}</q>
           </li>
         ))}
