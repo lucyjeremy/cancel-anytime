@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** none
 - **Started:** 2026-12-31T12:34:45Z
-- **Last updated:** 2026-12-31T15:49:10Z
+- **Last updated:** 2026-12-31T16:02:32Z
 
 ## Partner evidence
 
@@ -61,3 +61,9 @@ pages lost their padding: every step has its sentence, except one closing button
 (`convex/lib/gates.ts`). Tested the rules on pages they had never seen: 34 of 58 hoops found with 6 wrong, then
 37 of 55 with 9 wrong after a round of fixes (`docs/accuracy.md`). That testing used up Firecrawl's daily
 allowance without a key, so reading new pages was down for the rest of the day.
+
+### 2026-12-31 - 1a58e4f
+"Prove it" worked on a real computer: Chrome on Windows, with the game's window closed. The charge fired 60
+seconds after the start, and the browser reported showing the bill 5 seconds later. The browser now sends that
+report itself (`public/sw.js`, `bells.shown`), so a bill that was sent but never shown can be told apart. If the
+whole browser is closed, the bill waits up to a day for it to open again (`convex/bill.ts`).
