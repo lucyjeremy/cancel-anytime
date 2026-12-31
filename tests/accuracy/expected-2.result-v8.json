@@ -1,0 +1,112 @@
+{
+  "rulesVersion": 8,
+  "pages": 14,
+  "rules": {
+    "right": 45,
+    "missed": 10,
+    "invented": 5,
+    "perfect": 3,
+    "cells": 196,
+    "correctCells": 181,
+    "mistakes": [
+      {
+        "page": "disneyplus",
+        "kind": "confirm",
+        "what": "invented",
+        "quote": "Select Agree to confirm"
+      },
+      {
+        "page": "guardian",
+        "kind": "chat",
+        "what": "missed",
+        "quote": "**Note:** This is required in order to cancel a print and Guardian Weekly subscription **in the UK**. You can [get in touch by email](https://manage.theguardian.com/help-centre/contact-us/)"
+      },
+      {
+        "page": "guardian",
+        "kind": "notice",
+        "what": "invented",
+        "quote": "We usually let our distributors know about deliveries up to two weeks in advance of when you receive your copy."
+      },
+      {
+        "page": "headspace",
+        "kind": "chat",
+        "what": "missed",
+        "quote": "3. If the button is not there, please send an email to help@headspace.com. We can help."
+      },
+      {
+        "page": "hellofreshau",
+        "kind": "confirm",
+        "what": "missed",
+        "quote": "5\\. The final screen will confirm ‘Your subscription is now deactivated’, then click close to confirm."
+      },
+      {
+        "page": "hellofreshau",
+        "kind": "notice",
+        "what": "missed",
+        "quote": "Make sure you update your account before 11:59 PM (Sydney time) Tuesday, the week before delivery."
+      },
+      {
+        "page": "nordblog",
+        "kind": "confirm",
+        "what": "missed",
+        "quote": "Terminate your subscription by clicking on “Cancel auto-renewal.”"
+      },
+      {
+        "page": "norton",
+        "kind": "chat",
+        "what": "missed",
+        "quote": "[Contact us](https://support.norton.com/sp/en/us/home/current/contact) to submit a request."
+      },
+      {
+        "page": "norton",
+        "kind": "otherStore",
+        "what": "invented",
+        "quote": "If you purchased or are billed through a third party (such as an app store, service provider, retailer, or other reseller), different cancellation and refund terms may apply."
+      },
+      {
+        "page": "peacock",
+        "kind": "confirm",
+        "what": "missed",
+        "quote": "- Follow the steps and once confirmed, you will see a confirmation message on screen and receive a confirmation email, which may take a few hours."
+      },
+      {
+        "page": "squarespace",
+        "kind": "dataLoss",
+        "what": "missed",
+        "quote": "Any products or [customer subscriptions](https://support.squarespace.com/hc/articles/360002012247) on your store page will be canceled."
+      },
+      {
+        "page": "squarespace",
+        "kind": "noRefund",
+        "what": "invented",
+        "quote": "Active gift card balances don't expire, but you can't refund or transfer them to another site when you cancel your subscription."
+      },
+      {
+        "page": "verizon",
+        "kind": "confirm",
+        "what": "missed",
+        "quote": "Review and accept the Terms & Conditions then tap\nConfirm"
+      },
+      {
+        "page": "virginmediaie",
+        "kind": "fee",
+        "what": "missed",
+        "quote": "Important note: If you request the commencement of the performance of the services during the cancellation period, you will be liable for an amount which is in proportion to what has been provided up to the point you cancelled your order in comparison with your full contract, together with any charg"
+      },
+      {
+        "page": "zoom",
+        "kind": "dataLoss",
+        "what": "invented",
+        "quote": "Loss of access to the email address associated with your Zoom account may prevent self-service cancellation."
+      }
+    ]
+  },
+  "keywordSearch": {
+    "right": 39,
+    "missed": 16,
+    "invented": 9,
+    "perfect": 1,
+    "cells": 196,
+    "correctCells": 171
+  }
+}

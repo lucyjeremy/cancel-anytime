@@ -90,8 +90,9 @@ export function LevelPage({ slug }: { slug: string }) {
         )}
         {level.source !== "sample" && (
           <p className="muted small">
-            Playing this doesn't cancel anything for real. Fixed rules picked these sentences, so they can miss things or misread them. Check the page itself
-            before you rely on this.
+            Playing this doesn't cancel anything for real. Fixed rules picked these sentences. On pages they had never seen, they missed about one hoop in
+            three and one finding in five was wrong (<a href="https://github.com/lucyjeremy/cancel-anytime/blob/main/docs/accuracy.md" target="_blank" rel="noreferrer">how we checked</a>).
+            Read the page itself before you rely on this.
           </p>
         )}
       </Sheet>

@@ -1,19 +1,25 @@
 {
-  "rulesVersion": 6,
+  "rulesVersion": 8,
   "pages": 14,
   "rules": {
     "right": 48,
     "missed": 10,
-    "invented": 2,
-    "perfect": 4,
+    "invented": 1,
+    "perfect": 5,
     "cells": 196,
-    "correctCells": 184,
+    "correctCells": 185,
     "mistakes": [
       {
         "page": "audible",
         "kind": "login",
         "what": "missed",
         "quote": "**Note**: If you don't see the cancel option, verify that you're signed into the account with the active membership."
+      },
+      {
+        "page": "audible",
+        "kind": "offer",
+        "what": "missed",
+        "quote": "If you have credits but don't want to lose them when you cancel, you may be eligible to [pause your membership](https://www.audible.com/help/article/pause-your-membership)."
       },
       {
         "page": "canva",
@@ -58,18 +64,6 @@
         "quote": "Call 866-635-8641"
       },
       {
-        "page": "siriusxm",
-        "kind": "offer",
-        "what": "invented",
-        "quote": "If you downgrade, your new subscription plan starts at the end of your current billing cycle."
-      },
-      {
-        "page": "virginmedia",
-        "kind": "dataLoss",
-        "what": "missed",
-        "quote": "If you keep other Virgin Media services, any discounts, offers or benefits linked to the cancelled service may no longer apply."
-      },
-      {
         "page": "washingtonpost",
         "kind": "login",
         "what": "missed",
@@ -84,9 +78,9 @@
     ]
   },
   "keywordSearch": {
-    "right": 47,
-    "missed": 11,
-    "invented": 11,
+    "right": 46,
+    "missed": 12,
+    "invented": 10,
     "perfect": 3,
     "cells": 196,
     "correctCells": 174

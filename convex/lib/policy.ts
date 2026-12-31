@@ -27,7 +27,7 @@ export const counted = (hoops: { kind: string }[]) =>
   hoops.filter((h) => HOOPS[h.kind as HoopKind].group !== "ordinary").length;
 
 /** Goes up when the rules change, so pages read by older rules are read again. */
-export const RULES_VERSION = 6;
+export const RULES_VERSION = 8;
 
 export type HoopKind = keyof typeof HOOPS;
 export type Hoop = { kind: HoopKind; quote: string };
@@ -39,7 +39,7 @@ type Rule = { kind: HoopKind; match: RegExp; unless?: RegExp; itself?: boolean }
 const denied = (words: string) =>
   String.raw`\b(?:no|without|never|not|cannot|\w+n't)\b(?:(?!\b(?:until|unless|so|but|then|must)\b)[^.,;:]){0,40}\b(?:${words})`;
 /** "Cancel online, by phone or in person" is a choice, not a hoop. */
-const CHOICE = String.raw`\b(?:online|live chat|chat to us|email)\b[^.]{0,40}\bor (?:call|phone|ring)\b|\bby phone or (?:live )?chat\b|(?:\b(?:can|may) (?:also )?|^)cancel\b[^.]{0,30}\b(?:online|website|app)\b[^.]{0,40}\bor\b`;
+const CHOICE = String.raw`\b(?:online|live chat|chat to us)\b[^.]{0,40}\bor (?:call|phone|ring)\b|\bby phone or (?:live )?chat\b|(?:\b(?:can|may) (?:also )?|^)cancel\b[^.]{0,30}\b(?:online|website|app)\b[^.]{0,40}\bor\b`;
 /** How you joined, not how you leave. */
 const JOINED = String.raw`\b(?:purchas\w+|bought|sign(?:ed)? up|subscribed|take out|took out|started|order(?:ed)?)\b[^.]{0,120}\b(?:phone|mail|post|person|agent)\b`;
 const any = (...parts: string[]) => new RegExp(parts.join("|"), "i");
@@ -48,7 +48,7 @@ export const RULES: Rule[] = [
   {
     kind: "phone",
     match: /\b((call|ring)(ing)? (us|our|the|customer|member|support|to cancel)|by (tele)?phone|over the (tele)?phone|(tele)?phone (us|our)|(a|one) (tele)?phone call|speak (to|with) (a|an|our) (\w+ )?(representative|specialist|advis[eo]r|agent))\b|\bcall(ing)? \+?[\d(]/i,
-    unless: any(denied("call|phone|speak|ring"), CHOICE, JOINED, String.raw`\b(?:need (?:any |some |more )?help|having trouble|further assistance)\b`, String.raw`\bto (?:change|upgrade|add|join|buy|order|book)\b[^.]{0,60}\b(?:call|phone|ring)`),
+    unless: any(denied("call|phone|speak|ring"), CHOICE, JOINED, String.raw`\b(?:need (?:any |some |more )?help|having trouble|further assistance|answer any questions)\b`, String.raw`\bto (?:change|upgrade|add|join|buy|order|book)\b[^.]{0,60}\b(?:call|phone|ring)`),
   },
   {
     kind: "inPerson",
@@ -58,7 +58,7 @@ export const RULES: Rule[] = [
   {
     kind: "mail",
     match: /\b(certified (mail|letter)|registered (mail|post)|by (post|mail)\b|written (notice|request|letter|cancellation)|in writing|(send|mail|post) (us )?a (signed )?letter)/i,
-    unless: any(denied(String.raw`(?:letter|writing|written|mail|post)\b`), JOINED, String.raw`\bwe(?:'ll| will)? (?:confirm|instruct|notify|tell|reply|respond|acknowledge|write|send)\b[^.]{0,40}\b(?:writing|written|post|mail)\b`),
+    unless: any(denied(String.raw`(?:letter|writing|written|mail|post)\b`), JOINED, String.raw`\b(?:should you wish|if you prefer)\b`, String.raw`\bwe(?:'ll| will)? (?:confirm|instruct|notify|tell|reply|respond|acknowledge|write|send)\b[^.]{0,40}\b(?:writing|written|post|mail)\b`),
   },
   {
     kind: "notice",
@@ -73,8 +73,8 @@ export const RULES: Rule[] = [
   {
     kind: "chat",
     itself: true,
-    match: /\b((live )?chat (with|to) (us|our|a|an)|contact (our |the )?(customer (service|support|care)|support( team)?|member services)|contact us|(open|submit|raise) an? [^a-z]{0,3}(support )?(ticket|request)|contact\b[^.]{0,60}\bsupport team|(email|contact?|write to)\b[^.]{0,30}\S+@\S+)\b[^.]*/i,
-    unless: any(denied("contact|chat|ticket"), String.raw`\b(?:questions?|trouble|help|problems?|change your mind|restore|rejoin|reactivate)\b`),
+    match: /\b((live )?chat (with|to) (us|our|a|an)|contact (our |the )?(customer (service|support|care)|support( team)?|member services)|contact us|(open|submit|raise) an? [^a-z]{0,3}(support )?(ticket|request)|contact\b[^.]{0,60}\bsupport team|(email|contact?|write to)\b[^.]{0,30}\S+@\S+|cancel (by|via) (live )?(chat|email)|contact your [^.]{0,30}\bto cancel)\b[^.]*/i,
+    unless: any(denied("contact|chat|ticket"), String.raw`\b(?:in writing|by phone|by post)\b`, String.raw`\b(?:questions?|trouble|help|problems?|change your mind|restore|rejoin|reactivate)\b`),
   },
   {
     kind: "login",
@@ -84,7 +84,7 @@ export const RULES: Rule[] = [
   },
   {
     kind: "otherStore",
-    match: /\b(get in touch with|contact) your (agent|reseller|carrier|provider)\b|\b(through|via|with|from|using) (the )?(apple|google play|app store|itunes|amazon|roku|paypal|third[- ]party|your (mobile )?(provider|carrier))\b/i,
+    match: /\b(get in touch with|contact) your (agent|reseller|carrier|provider)\b|\b(through|via|with|from|using) (the |an? )?(apple|google play|app store|itunes|amazon|roku|paypal|third[- ]party|your (mobile )?(provider|carrier))\b/i,
   },
   {
     kind: "survey",
@@ -93,7 +93,7 @@ export const RULES: Rule[] = [
   },
   {
     kind: "offer",
-    match: /\b((special|discounted|retention|better) (offer|rate|price|deal)s?|(?<!upgrade or )(pause|freeze|downgrade)\b[^.]{0,40}\b(instead|membership|subscription|plan|account)|before you go|instead of cancell?ing|temporary (hold|pause)|(more affordable|cheaper|flexible) (plan|option|package)s?|(affordable|flexible) or \w+ options|find you a better)\b/i,
+    match: /\b((special|discounted|retention|better) (offer|rate|price|deal)s?|(you can|you may|you could|able to|option to|consider|why not|like to|or) (also |always )?(?<!upgrade or )(pause|freeze|downgrad)(ing|e)?\b[^.]{0,40}\b(instead|membership|subscription|plans?|account)|instead of cancell?ing|temporary (hold|pause)|(more affordable|cheaper|flexible) (plan|option|package)s?|(affordable|flexible) or \w+ options|find you a better)\b/i,
   },
   {
     kind: "fee",
@@ -106,17 +106,17 @@ export const RULES: Rule[] = [
   },
   {
     kind: "dataLoss",
-    match: /\b((lose|losing|forfeit(s|ed)?|loss of)\b[^.]{0,30}\b(access|data|files?|history|credits?|points?|rewards?|content|benefits?)|(permanently |be |are |is )(deleted|erased|removed)|(credits?|points?|rewards?)\b[^.]{0,20}\b(expire|forfeited))\b/i,
+    match: /\b((lose|losing|forfeit(s|ed)?|loss of)\b[^.]{0,30}\b(access|data|files?|history|credits?|points?|rewards?|content|benefits?)|(permanently |be |are |is )(deleted|erased|removed)|(credits?|points?|rewards?)\b[^.]{0,20}\b(expire|forfeited)|(benefits?|credits?|discounts?|cards?)\b[^.]{0,80}\b(no longer|will end|will be (deactivated|cancell?ed)))\b/i,
     unless: /\b(not|won'?t|never)\b[^.]{0,10}\b(lose|be deleted|forfeit)/i,
   },
   {
     kind: "confirm",
-    match: /\b(confirm(ation)? (your |the )?(cancell?ation|request|by email|email|link)|confirmation (email|link|code)|click [^.]{0,30}\bagain\b|(continue|confirm) to cancel|finish cancell?ation|continue cancell?ing|^(tap|click|select|press|choose)\b[^.]{0,25}\b(confirm|yes|agree)\b|\band confirm\b|in the (window|pop-?up|dialog)[^.]{0,40}\b(continue|confirm)|(not|until)\b[^.]{0,40}\bconfirm(ed)?( it)?)\b/i,
+    match: /\b(confirm(ation)? (your |the )?(cancell?ation|request|by email|link)|confirmation (link|code)|click [^.]{0,30}\bagain\b|(continue|confirm) to cancel|finish cancell?ation|continue cancell?ing|^(tap|click|select|press|choose)\b[^.]{0,25}\b(confirm|yes|agree)\b|\band confirm\b|in the (window|pop-?up|dialog)[^.]{0,40}\b(continue|confirm)|(not|until)\b[^.]{0,40}\bconfirm(ed)?( it)?)\b/i,
     unless: /\b(receive|get|send you|we(?:'ll| will) (email|send))\b/i,
   },
 ];
 
-const CANCEL = /\b(cancel\w*|terminat\w*|unsubscrib\w*|(end|close|stop|leave)(ing)? (your|the|my) (account|membership|subscription|plan|contract)|quit)\b/i;
+const CANCEL = /\b(cancel\w*|terminat\w*|unsubscrib\w*|(end|close|stop|leave)(ing)? (an?|your|the|my) (account|membership|subscription|plan|contract|service|agreement)|quit)\b/i;
 const MAX_QUOTE = 240;
 
 /** `under`: soon after a heading about cancelling, or a heading inside its section. `about`: mentions it itself. */

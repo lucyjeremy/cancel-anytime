@@ -1,44 +1,77 @@
 # Cancel Anytime
 
-You have 60 seconds to cancel a subscription. If you don't, the server charges you $49.99, even if you
-close the tab.
+**Joining takes one click. You have 60 seconds to get out. If you don't, the server charges you $49.99, even if
+you close the tab.**
 
-The money is pretend and the three house companies are made up. The tactics are real: hidden links, phone
-queues, retention offers, double negatives, guilt trips.
+Play it: **https://usable-ocelot-345.convex.site** (pretend money, no sign-up)
 
-![Home page](docs/home.png)
+![The front page, with Greg from Retention at the door](docs/home.png)
 
-**Play it: https://usable-ocelot-345.convex.site**
+## Try it in 60 seconds
 
-## What you can do
+1. Press **Start cancelling**, then **Prove it**, and close the tab. A minute later the bill arrives as a
+   notification. If your browser won't allow that, come back to the front page and it's waiting there.
+2. Play it properly. When Greg from Retention asks "You're calling about your membership, yeah?", answer him.
+   If you say yes, you've renewed.
+3. When it stamps **CANCELLED**, look at the clock.
+4. Type a company you pay for. It finds that company's own cancellation page and turns it into a level.
+5. Open a race link in two tabs.
 
-- **Play in one click.** No account. Pick a company and get out.
-- **Race up to 7 friends.** Everyone gets the same steps with the same traps, live. Two tabs work too.
-- **Bring a real cancellation page.** Give it a link or paste the text. It looks for 14 kinds of hoop, quotes
-  the sentence behind each one, and builds a level from them. Steps it adds itself say so.
-- **Read the ledger.** Who is inside now, who got charged, and which step beats people most.
+## What each part does
+
+| | Its job in the game | What breaks without it | Where |
+| --- | --- | --- | --- |
+| **Convex** | Books the charge as a scheduled function the moment you join. Judges every step, runs live races, counts, rereads pages daily, serves the site | There is no game. The joke is that the server doesn't need you there | `convex/runs.ts`, `convex/races.ts`, `convex/crons.ts` |
+| **Firecrawl** | Finds a company's cancellation page by name, reads it, and rereads the featured ones every day | Only made-up companies are left | `convex/levels.ts`, `convex/lib/pick.ts` |
+| **AssemblyAI** | Hears what you say to Greg, on the server | You type to Greg instead | `convex/voice.ts` |
+| **Sentry** | Browser errors, page reads that fail, and how long each answer takes | We find out later | `src/main.tsx`, `src/Run.tsx` |
+
+AssemblyAI and Sentry each need a key and stay out of the way until they have one. [hackathon.md](hackathon.md)
+says what is switched on.
 
 ## How it works
 
-**The charge is a scheduled function.** Starting a run books a Convex mutation for 60 seconds later
-(`createRun` in `convex/runs.ts`). Escaping cancels it. Nothing in the browser can.
+**The charge doesn't need you.** Joining calls `ctx.scheduler.runAt` for 60 seconds later. Only the server can
+cancel it, and only after your last right answer. If you asked for proof, the same mutation that charges you
+sends one Web Push message and forgets your address. Endpoints are checked against the browser makers' own push
+services, so nobody can point it somewhere else.
 
-**The server judges every step.** The browser is never told which option is right. The phone queue is timed by
-the server, so a script can't claim it held on. A wrong answer sends you back a step with
-reshuffled options.
+**The server judges everything.** The browser is never told which option is right. The phone queue is timed by
+the server. Over 4,000 layouts of each button step, no fixed habit (biggest, smallest, first, last) was
+right 60% of the time.
 
-**No AI reads the policy.** `convex/lib/policy.ts` is a list of named rules. Each one keeps the sentence that
-triggered it and has exceptions, so "there is no cancellation fee" doesn't count as a fee. The tests include
-sentences real pages got wrong at first. Rules can still miss things, and the level page says so.
+**Greg is a word list.** `convex/lib/greg.ts` looks for "yes" and its friends, and any of them renews you, even
+in "yes, I want to cancel". Spoken and typed answers go through the same function. If AssemblyAI is less than 80%
+sure it heard a yes, it doesn't count. Recordings aren't stored.
 
-**The home page can't be vandalised.** Names that visitors type stay on their own levels. The real pages it
-features are picked by hand in `convex/lib/featured.ts`.
+**Real companies are treated fairly.** A level built from a real page contains only steps that page describes,
+each with its sentence, plus one closing button marked as ours. Signing in isn't counted against anyone. If
+nothing is in the way, it says so: *They let you go.* Fake endings and pop-ups are kept for the made-up companies.
 
-| Used | For |
-| --- | --- |
-| Convex | Runs, scheduled charges, live races, the ledger, rate limits, hosting |
-| Firecrawl | Reading a cancellation page into text (`convex/levels.ts`) |
-| Sentry | Browser errors, page reads that fail, and how long each answer takes, on when a DSN is set (`src/main.tsx`, `src/Run.tsx`) |
+**No AI reads the pages, and we measured how wrong the rules are.** On 14 pages they had never seen, they found
+37 of 55 hoops and got 9 wrong. [Method and every mistake](docs/accuracy.md).
+
+## Are the tactics real?
+
+- Consumer agencies from 26 countries checked 642 subscription sites and apps in 2024. 75.7% used at least one
+  dark pattern. ([FTC](https://www.ftc.gov/news-events/news/press-releases/2024/07/ftc-icpen-gpen-announce-results-review-use-dark-patterns-affecting-subscription-services-privacy))
+- Amazon agreed to pay $2.5 billion in 2025 over how it signed people up for Prime and how hard it was to leave.
+  It did not admit wrongdoing. ([FTC](https://www.ftc.gov/news-events/news/press-releases/2025/09/ftc-secures-historic-25-billion-settlement-against-amazon))
+- Researchers who recorded news sites' sign-up and cancellation in five places found the "roach motel", easy in
+  and hard out, in all of them. ([CHI 2024](https://arxiv.org/abs/2309.17145))
+
+## The closest things to it
+
+- **User Inyerface** is a game about a terrible form. It has no clock that outlives the page and no real companies.
+- **Free Until**, also in Build Break, tests how hard it is to get in to "free" tools. This is about getting out.
+- Directories of cancellation links tell you where to go. This shows you what's waiting there.
+
+## What it can't do
+
+- It doesn't cancel anything. Real pages come with a checklist of their own sentences and a link.
+- The rules miss about a third of the hoops on a page they haven't met.
+- Notifications need permission, and iPhones only allow them for sites added to the home screen.
+- A script can play well. Best times aren't proof of a person.
 
 ## Run it
 
@@ -46,21 +79,17 @@ features are picked by hand in `convex/lib/featured.ts`.
 npm install
 npx convex dev        # terminal 1: signs you in and creates a dev deployment
 npm run dev           # terminal 2
+npm test              # the rules, runs, races, Greg, notifications and page reading
+npm run e2e           # plays it in Chromium, with a pretend microphone; needs Playwright
 ```
 
-Reading links works without a Firecrawl key, up to a small daily cap. For more, set one with
-`npx convex env set FIRECRAWL_API_KEY`. Pasting text always works.
+`npm run e2e` runs the real functions in `convex/` on a local simulator. `LIVE=https://… npm run e2e` plays a
+deployed copy.
 
-```bash
-npm test              # rules, runs, races and levels on convex-test
-npm run e2e           # plays the game in Chromium; needs Playwright
-```
+Optional, on the Convex deployment (`npx convex env set NAME`):
 
-`npm run e2e` runs the real functions in `convex/` on a local simulator, not on a Convex deployment.
+- `ASSEMBLYAI_API_KEY` lets Greg hear. `npm run record-greg` then records his lines once.
+- `FIRECRAWL_API_KEY` lifts the daily cap on reading pages.
+- `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY` switch on **Prove it** (`npx web-push generate-vapid-keys`).
 
-## Deploy
-
-`npm run deploy` publishes the backend and the site together. Pushing to `main` does the same through GitHub
-Actions once the `CONVEX_DEPLOY_KEY` repository secret exists.
-
-Built for [Build Break](https://buildbreak.sh). The build log is in [hackathon.md](hackathon.md). MIT licensed.
+`npm run deploy` publishes the backend and the site together. Built for [Build Break](https://buildbreak.sh). MIT.
