@@ -16,6 +16,7 @@ async function solve(t: T, run: Id<"runs">) {
     await t.mutation(api.runs.hold, { run, down: true });
     vi.advanceTimersByTime(4100);
   }
+  if (gate.kind === "call") return (await t.mutation(api.runs.say, { run, step: doc.step, text: "Cancel my membership" })).outcome;
   return t.mutation(api.runs.answer, { run, step: doc.step, answer: gate.answer });
 }
 const settle = async (t: T) => { await t.finishAllScheduledFunctions(vi.runAllTimers); };
@@ -23,19 +24,19 @@ const settle = async (t: T) => { await t.finishAllScheduledFunctions(vi.runAllTi
 describe("a run", () => {
   test("getting every gate right cancels the booked charge", async () => {
     const t = backend();
-    const run = await t.mutation(api.runs.start, { level: "flexhaus" });
+    const run = await t.mutation(api.runs.start, { quick: true, level: "flexhaus" });
     let result = "";
     while (result !== "escaped") result = await solve(t, run);
     vi.advanceTimersByTime(120_000);
     await settle(t);
-    expect(await t.query(api.runs.get, { run })).toMatchObject({ status: "escaped", step: 6, total: 6, gate: null });
+    expect(await t.query(api.runs.get, { run })).toMatchObject({ status: "escaped", step: 7, total: 7, gate: null });
     const jobs = await t.run((ctx) => ctx.db.system.query("_scheduled_functions").collect());
     expect(jobs.map((j) => j.state.kind)).toEqual(["canceled"]);
   });
 
   test("walking away gets you charged by the server", async () => {
     const t = backend();
-    const run = await t.mutation(api.runs.start, { level: "noodle-crate" });
+    const run = await t.mutation(api.runs.start, { quick: true, level: "noodle-crate" });
     await settle(t);
     expect((await t.query(api.runs.get, { run }))!.status).toBe("charged");
     const ledger = await t.query(api.office.ledger, {});
@@ -44,13 +45,13 @@ describe("a run", () => {
 
   test("the answer never reaches the client", async () => {
     const t = backend();
-    const run = await t.mutation(api.runs.start, { level: "flexhaus" });
+    const run = await t.mutation(api.runs.start, { quick: true, level: "flexhaus" });
     expect(JSON.stringify(await t.query(api.runs.get, { run }))).not.toContain('"answer"');
   });
 
   test("a wrong answer sends you back one gate with new paperwork", async () => {
     const t = backend();
-    const run = await t.mutation(api.runs.start, { level: "noodle-crate" });
+    const run = await t.mutation(api.runs.start, { quick: true, level: "noodle-crate" });
     await solve(t, run);
     expect(await t.mutation(api.runs.answer, { run, step: 1, answer: "nope" })).toBe("back");
     expect(await t.query(api.runs.get, { run })).toMatchObject({ step: 0, wrong: 1 });
@@ -58,7 +59,7 @@ describe("a run", () => {
 
   test("a double click only counts once", async () => {
     const t = backend();
-    const run = await t.mutation(api.runs.start, { level: "noodle-crate" });
+    const run = await t.mutation(api.runs.start, { quick: true, level: "noodle-crate" });
     await solve(t, run);
     expect(await t.mutation(api.runs.answer, { run, step: 0, answer: "o0" })).toBe("ignored");
     expect((await t.query(api.runs.get, { run }))!.step).toBe(1);
@@ -66,7 +67,7 @@ describe("a run", () => {
 
   test("the server times the hold, not the client", async () => {
     const t = backend();
-    const run = await t.mutation(api.runs.start, { level: "flexhaus" });
+    const run = await t.mutation(api.runs.start, { quick: true, level: "flexhaus" });
     while ((await t.query(api.runs.get, { run }))!.gate!.kind !== "hold") await solve(t, run);
     const { step } = (await t.query(api.runs.get, { run }))!;
     const answer = () => t.mutation(api.runs.answer, { run, step, answer: "held" });
@@ -80,19 +81,91 @@ describe("a run", () => {
 
   test("an answer after the deadline is a charge, even before the job fires", async () => {
     const t = backend();
-    const run = await t.mutation(api.runs.start, { level: "noodle-crate" });
+    const run = await t.mutation(api.runs.start, { quick: true, level: "noodle-crate" });
     vi.setSystemTime(Date.now() + 60_001);
     await t.mutation(api.runs.answer, { run, step: 0, answer: "o0" });
     expect((await t.query(api.runs.get, { run }))!.status).toBe("charged");
   });
 });
 
+describe("the call", () => {
+  async function call(t: T) {
+    const run = await t.mutation(api.runs.start, { quick: true, level: "flexhaus" });
+    await solve(t, run);
+    expect((await t.query(api.runs.get, { run }))!.gate!.kind).toBe("call");
+    const say = (text: string, step = 1) => t.mutation(api.runs.say, { run, step, text });
+    return { run, say, step: async () => (await t.query(api.runs.get, { run }))!.step };
+  }
+
+  test("“yes” renews you, even when you're cancelling", async () => {
+    const { say, step } = await call(backend());
+    expect(await say("Yes, I want to cancel")).toMatchObject({ outcome: "back", verdict: "yes", word: "yes" });
+    expect(await step()).toBe(0);
+  });
+
+  test("anything unclear keeps you on the line, and cancelling gets you off it", async () => {
+    const { say, step } = await call(backend());
+    expect((await say("hello?")).outcome).toBe("ignored");
+    expect(await step()).toBe(1);
+    expect((await say("Cancel it")).outcome).toBe("through");
+  });
+
+  test("the ordinary answer route can't skip Greg", async () => {
+    const t = backend();
+    const { run, step } = await call(t);
+    expect(await t.mutation(api.runs.answer, { run, step: 1, answer: "said" })).toBe("ignored");
+    expect(await step()).toBe(1);
+  });
+
+  const wav = () => {
+    const bytes = new Uint8Array(400);
+    bytes.set(new TextEncoder().encode("RIFF"));
+    return bytes.buffer;
+  };
+
+  test("a recording is transcribed by AssemblyAI and judged here", async () => {
+    vi.stubEnv("ASSEMBLYAI_API_KEY", "key");
+    const t = backend();
+    const { run, step } = await call(t);
+    const fetch = vi.fn(async (_url: string, _init: RequestInit) =>
+      Response.json({ text: "Yes, cancel it.", words: [{ text: "Yes,", confidence: 0.98 }], audio_duration_ms: 900 }));
+    vi.stubGlobal("fetch", fetch);
+    expect(await t.action(api.voice.listen, { run, step: 1, audio: wav() })).toMatchObject({ text: "Yes, cancel it.", outcome: "back", word: "yes" });
+    expect(fetch.mock.calls[0][0]).toBe("https://sync.assemblyai.com/v1/transcribe/live");
+    expect(await step()).toBe(0);
+    // Off the call now, so nothing more is sent or paid for.
+    await t.action(api.voice.listen, { run, step: 1, audio: wav() });
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+
+  test("a doubtful yes from across the room doesn't count", async () => {
+    vi.stubEnv("ASSEMBLYAI_API_KEY", "key");
+    const t = backend();
+    const { run } = await call(t);
+    vi.stubGlobal("fetch", async () => Response.json({ text: "Yeah cancel", words: [{ text: "Yeah", confidence: 0.4 }, { text: "cancel", confidence: 0.9 }] }));
+    expect((await t.action(api.voice.listen, { run, step: 1, audio: wav() })).outcome).toBe("through");
+  });
+
+  test("no key, a bad file, or a dead line all send you to the keyboard", async () => {
+    const t = backend();
+    const { run, step } = await call(t);
+    const listen = (audio: ArrayBuffer) => t.action(api.voice.listen, { run, step: 1, audio });
+    vi.stubEnv("ASSEMBLYAI_API_KEY", "");
+    await expect(listen(wav())).rejects.toThrow("Type it");
+    vi.stubEnv("ASSEMBLYAI_API_KEY", "key");
+    await expect(listen(new ArrayBuffer(400))).rejects.toThrow("Type it");
+    vi.stubGlobal("fetch", async () => new Response("", { status: 503 }));
+    await expect(listen(wav())).rejects.toThrow("Type it");
+    expect(await step()).toBe(1);
+  });
+});
+
 describe("your account", () => {
   test("remembers what you owe and keeps your name, for run ids you hold", async () => {
     const t = backend();
-    const first = await t.mutation(api.runs.start, { level: "flexhaus" });
+    const first = await t.mutation(api.runs.start, { quick: true, level: "flexhaus" });
     await settle(t);
-    const second = await t.mutation(api.runs.start, { level: "noodle-crate", again: first });
+    const second = await t.mutation(api.runs.start, { quick: true, level: "noodle-crate", again: first });
     const account = await t.query(api.runs.account, { runs: [second, first, "nonsense"] });
     expect(account).toMatchObject({ charges: 1, owedCents: 4999, runs: [{ status: "running" }, { status: "charged" }] });
     expect(account.runs[0].player).toBe(account.runs[1].player);
@@ -104,7 +177,7 @@ describe("the ledger", () => {
   test("counts who is inside, and never repeats a name a visitor typed", async () => {
     const t = backend();
     const level = await t.mutation(api.levels.fromText, { name: "RUDE WORDS", text: "To cancel, call us." });
-    const run = await t.mutation(api.runs.start, { level });
+    const run = await t.mutation(api.runs.start, { level, quick: true });
     expect((await t.query(api.office.ledger, {})).inside).toBe(1);
     while ((await solve(t, run)) !== "escaped");
     const ledger = await t.query(api.office.ledger, {});
@@ -115,7 +188,7 @@ describe("the ledger", () => {
 
   test("clearing scores empties it", async () => {
     const t = backend();
-    await t.mutation(api.runs.start, { level: "flexhaus" });
+    await t.mutation(api.runs.start, { quick: true, level: "flexhaus" });
     await settle(t);
     expect(await t.mutation(internal.office.clearScores, {})).toBe("done");
     expect(await t.query(api.office.ledger, {})).toMatchObject({ inside: 0, started: 0, recent: [] });
@@ -126,9 +199,9 @@ describe("limits", () => {
   test("one address can't use up everyone's starts", async () => {
     const t = backend();
     const from = (ip: string) => t.withRequestMetadata({ ip });
-    for (let i = 0; i < 40; i++) await from("1.1.1.1").mutation(api.runs.start, { level: "flexhaus" });
-    await expect(from("1.1.1.1").mutation(api.runs.start, { level: "flexhaus" })).rejects.toThrow("swamped");
-    await from("2.2.2.2").mutation(api.runs.start, { level: "flexhaus" });
+    for (let i = 0; i < 40; i++) await from("1.1.1.1").mutation(api.runs.start, { quick: true, level: "flexhaus" });
+    await expect(from("1.1.1.1").mutation(api.runs.start, { quick: true, level: "flexhaus" })).rejects.toThrow("swamped");
+    await from("2.2.2.2").mutation(api.runs.start, { quick: true, level: "flexhaus" });
     await settle(t);
   });
 

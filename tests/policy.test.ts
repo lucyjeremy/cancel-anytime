@@ -1,7 +1,8 @@
 import { describe, expect, test } from "vitest";
 import { HOOPS, readPolicy, type HoopKind } from "../convex/lib/policy";
 import { samples } from "../convex/lib/samples";
-import { accepts, buildGates, planGates } from "../convex/lib/gates";
+import { accepts, buildGate, buildGates, planGates } from "../convex/lib/gates";
+import { judge } from "../convex/lib/greg";
 
 const kinds = (text: string) => readPolicy(text).hoops.map((h) => h.kind);
 
@@ -118,31 +119,73 @@ describe("reading a policy", () => {
 
 describe("gates", () => {
   test("the step fits the hoop it quotes", () => {
-    const step = (kind: HoopKind) => buildGates(planGates([{ kind, quote: "…" }]), "X", 1).find((g) => g.quote)!;
+    const step = (kind: HoopKind) => buildGates(planGates([{ kind, quote: "…" }], false), "X", 1, false).find((g) => g.quote)!;
     expect(step("inPerson").body).toContain("front desk");
     expect(step("phone").body).toContain("on the line");
     expect(step("fee").title).toContain("costs extra");
     expect(step("offer").title).toContain("half price");
   });
   test("each gate has exactly one reachable answer, for many seeds", () => {
-    const fee = { name: "Fee", hoops: [{ kind: "fee" as const, quote: "…" }] };
-    for (const level of [...samples, fee]) {
-      for (let seed = 0; seed < 300; seed++) {
-        for (const gate of buildGates(planGates(level.hoops), level.name, seed)) {
-          if (!gate.options) continue;
-          expect(gate.options.filter((o) => accepts(gate, o.id))).toHaveLength(1);
-          expect(new Set(gate.options.map((o) => o.label)).size).toBe(gate.options.length);
+    const every = (Object.keys(HOOPS) as HoopKind[]).map((kind) => ({ kind, quote: "…" }));
+    for (const real of [true, false]) {
+      for (const hoops of [...samples.map((s) => s.hoops), [], every, ...every.map((h) => [h])]) {
+        for (let seed = 0; seed < 60; seed++) {
+          for (const gate of buildGates(planGates(hoops, real), "X", seed, real)) {
+            if (!gate.options) continue;
+            expect(gate.options.filter((o) => accepts(gate, o.id))).toHaveLength(1);
+            expect(new Set(gate.options.map((o) => o.label)).size).toBe(gate.options.length);
+          }
         }
       }
     }
   });
-  test("samples and an empty policy both make 5 to 7 gates ending in guilt", () => {
-    const all = Object.keys(HOOPS).map((kind) => ({ kind: kind as HoopKind, quote: "…" }));
-    for (const hoops of [...samples.map((s) => s.hoops), [], all]) {
-      const plan = planGates(hoops);
-      expect(plan.length).toBeGreaterThanOrEqual(5);
-      expect(plan.length).toBeLessThanOrEqual(7);
-      expect(plan.at(-1)!.kind).toBe("shame");
+
+  test("no lazy strategy beats a step: smallest button, biggest button, first, last", () => {
+    for (const kind of ["reason", "offer", "negative", "shame"] as const) {
+      const wins = { quiet: 0, loud: 0, first: 0, last: 0 };
+      const rounds = 4000;
+      for (let seed = 0; seed < rounds; seed++) {
+        const gate = buildGate({ kind }, "X", seed, false);
+        const right = gate.options!.find((o) => o.id === gate.answer)!;
+        const chance = (list: typeof gate.options) => (list!.includes(right) ? 1 / list!.length : 0);
+        wins.quiet += chance(gate.options!.filter((o) => !o.loud));
+        wins.loud += chance(gate.options!.filter((o) => o.loud));
+        wins.first += gate.options![0] === right ? 1 : 0;
+        wins.last += gate.options!.at(-1) === right ? 1 : 0;
+      }
+      for (const [how, count] of Object.entries(wins)) expect(count / rounds, `${kind} by ${how}`).toBeLessThan(0.6);
     }
   });
+
+  test("made-up companies get 6 to 8 steps and end on a trick", () => {
+    for (const { hoops, name } of samples) {
+      const plan = planGates(hoops, false);
+      expect(plan.length, name).toBeGreaterThanOrEqual(6);
+      expect(plan.length, name).toBeLessThanOrEqual(8);
+      expect(["shame", "confirm"]).toContain(plan.at(-1)!.kind);
+    }
+  });
+
+  test("a real page gets only its own steps, one closing button, and no fake ending", () => {
+    for (const kind of Object.keys(HOOPS) as HoopKind[]) {
+      const gates = buildGates(planGates([{ kind, quote: "…" }], true), "Acme", 7, true);
+      for (const gate of gates) expect(gate.quote !== undefined || gate.kind === "exit", `${kind}: ${gate.kind}`).toBe(true);
+      expect(gates.some((g) => g.trick)).toBe(false);
+      expect(gates.map((g) => g.title)).not.toContain("You left Acme");
+    }
+    expect(planGates([], true)).toEqual([{ kind: "exit" }]);
+  });
+});
+
+describe("Greg", () => {
+  test.each([
+    ["Yes, I want to cancel", "yes"], ["yeah", "yes"], ["Sure, but cancel it", "yes"], ["OK cancel", "yes"], ["That's right", "yes"],
+    ["I want to cancel my membership.", "out"], ["Cancel!", "out"], ["CANCEL CANCEL CANCEL", "out"], ["I'm leaving", "out"],
+    ["No, cancel it", "out"], ["Please end my membership", "out"], ["I quit", "out"], ["I’d like to stop paying", "out"],
+    ["I don't want to cancel", "stay"], ["I'll stay", "stay"], ["never mind", "stay"], ["Keep it", "stay"],
+    ["No", "no"], ["Nope", "no"], ["Let me speak to a manager", "person"], ["Representative!", "person"],
+    ["", "unclear"], ["…", "unclear"], ["What?", "unclear"], ["Hello Greg", "unclear"], ["yesterday was nice", "unclear"],
+  ])("“%s” is %s", (said, verdict) => expect(judge(said).verdict).toBe(verdict));
+
+  test("names the word that did it", () => expect(judge("Well, yeah, cancel it").word).toBe("yeah"));
 });

@@ -27,7 +27,7 @@ export function setMuted(next: boolean) {
   } catch {
     // Private windows can refuse. The choice then lasts until the tab closes.
   }
-  if (next) stopHold();
+  if (next) hush();
   listeners.forEach((l) => l());
 }
 
@@ -110,6 +110,62 @@ export function free() {
   stamp();
   const at = ctx.currentTime + 0.25;
   for (const [i, hz] of [523, 659, 784, 1047].entries()) note(ctx, ctx.destination, "triangle", hz, at + i * 0.09, 0.45, 0.14);
+}
+
+/** You joined. One bright chord, gone before you can enjoy it. */
+export function welcome() {
+  const ctx = ready();
+  if (!ctx) return;
+  stamp();
+  const at = ctx.currentTime + 0.2;
+  for (const [i, hz] of [523, 659, 784].entries()) note(ctx, ctx.destination, "triangle", hz, at + i * 0.05, 0.8, 0.12);
+}
+
+let quiet: (() => void) | null = null;
+/** Stops whoever is talking, so the microphone doesn't hear them. */
+export function hush() {
+  quiet?.();
+  stopHold();
+}
+
+/** Plays a recorded line, or mumbles one blip a syllable down the phone line. */
+export function speak(line: string, url: string | null, done: () => void): () => void {
+  const ctx = ready();
+  const syllables = Math.max(3, (line.match(/[aeiouy]+/gi) ?? []).length);
+  let over = false;
+  const finish = () => {
+    if (over) return;
+    over = true;
+    quiet = null;
+    done();
+  };
+  if (!ctx) {
+    const timer = setTimeout(finish, syllables * 130);
+    return () => { clearTimeout(timer); finish(); };
+  }
+  if (url) {
+    const player = new Audio(url);
+    player.onended = finish;
+    player.onerror = finish;
+    void player.play().catch(finish);
+    quiet = () => { player.pause(); finish(); };
+    return quiet;
+  }
+  const out = ctx.createBiquadFilter();
+  out.type = "bandpass";
+  out.frequency.value = 900;
+  out.Q.value = 0.8;
+  const volume = ctx.createGain();
+  volume.gain.value = 1;
+  out.connect(volume).connect(ctx.destination);
+  for (let i = 0; i < syllables; i++) {
+    const code = line.charCodeAt((i * 7) % line.length);
+    const lift = line.endsWith("?") && i > syllables - 3 ? 45 : 0;
+    note(ctx, out, "sawtooth", 105 + (code % 9) * 6 + lift, ctx.currentTime + 0.05 + i * 0.125, 0.12, 0.35);
+  }
+  const timer = setTimeout(finish, syllables * 125 + 100);
+  quiet = () => { clearTimeout(timer); volume.gain.value = 0; finish(); };
+  return quiet;
 }
 
 /** Hold music: four bars of something nobody asked for, down a bad phone line. */

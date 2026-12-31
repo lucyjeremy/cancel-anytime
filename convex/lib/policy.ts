@@ -5,24 +5,29 @@
  * triggered it, so anyone can check the reading against the page.
  */
 export const HOOPS = {
-  phone: { label: "Phone call", gate: "hold" },
-  inPerson: { label: "Turn up in person", gate: "hold" },
-  mail: { label: "Written letter", gate: "letter" },
-  notice: { label: "Notice period", gate: "window" },
-  minimumTerm: { label: "Minimum term", gate: "window" },
-  chat: { label: "Talk to an agent", gate: "negative" },
-  login: { label: "Sign in first", gate: "maze" },
-  otherStore: { label: "Cancel somewhere else", gate: "maze" },
-  survey: { label: "Give a reason", gate: "reason" },
-  offer: { label: "Retention offer", gate: "offer" },
-  fee: { label: "Cancellation fee", gate: "offer" },
-  noRefund: { label: "No refund", gate: "negative" },
-  dataLoss: { label: "You lose your stuff", gate: "shame" },
-  confirm: { label: "Extra confirmation", gate: "shame" },
+  phone: { label: "Phone call", gate: "hold", group: "way" },
+  inPerson: { label: "Turn up in person", gate: "hold", group: "way" },
+  mail: { label: "Written letter", gate: "letter", group: "way" },
+  notice: { label: "Notice period", gate: "window", group: "way" },
+  chat: { label: "Talk to an agent", gate: "call", group: "way" },
+  survey: { label: "Give a reason", gate: "reason", group: "way" },
+  offer: { label: "Retention offer", gate: "offer", group: "way" },
+  minimumTerm: { label: "Minimum term", gate: "window", group: "cost" },
+  fee: { label: "Cancellation fee", gate: "offer", group: "cost" },
+  noRefund: { label: "No refund", gate: "negative", group: "cost" },
+  dataLoss: { label: "You lose your stuff", gate: "shame", group: "cost" },
+  login: { label: "Sign in first", gate: "maze", group: "ordinary" },
+  otherStore: { label: "Cancel somewhere else", gate: "maze", group: "ordinary" },
+  confirm: { label: "Extra confirmation", gate: "confirm", group: "ordinary" },
 } as const;
 
+/** What a finding means for the person leaving. Ordinary steps don't count against a company. */
+export const GROUPS = { way: "In your way", cost: "Costs you", ordinary: "Ordinary steps" } as const;
+export const counted = (hoops: { kind: string }[]) =>
+  hoops.filter((h) => HOOPS[h.kind as HoopKind].group !== "ordinary").length;
+
 /** Goes up when the rules change, so pages read by older rules are read again. */
-export const RULES_VERSION = 4;
+export const RULES_VERSION = 5;
 
 export type HoopKind = keyof typeof HOOPS;
 export type Hoop = { kind: HoopKind; quote: string };
@@ -102,7 +107,7 @@ const RULES: Rule[] = [
   },
   {
     kind: "confirm",
-    match: /\b(confirm(ation)? (your |the )?(cancell?ation|request|by email|email|link)|confirmation (email|link|code)|click [^.]{0,30}\bagain\b|(continue|confirm) to cancel|finish cancell?ation)\b/i,
+    match: /\b(confirm(ation)? (your |the )?(cancell?ation|request|by email|email|link)|confirmation (email|link|code)|click [^.]{0,30}\bagain\b|(continue|confirm) to cancel|finish cancell?ation|(not|until)\b[^.]{0,40}\bconfirm(ed)?( it)?)\b/i,
     unless: /\b(receive|get|send you|we(?:'ll| will) (email|send))\b/i,
   },
 ];
@@ -176,10 +181,11 @@ export function readPolicy(text: string): Reading {
   return { mentionsCancel: all.some((l) => l.about), hoops, read: all.length };
 }
 
+/** `count` leaves out ordinary steps such as signing in. */
 export function grade(count: number): { name: string; line: string } {
-  if (count === 0) return { name: "Open door", line: "We found no hoops in this text, so the steps are ours." };
-  if (count <= 2) return { name: "Revolving door", line: "A step or two, then you're out." };
-  if (count <= 4) return { name: "Long corridor", line: "Bring a snack." };
-  if (count <= 6) return { name: "Maze", line: "Leave a trail of string." };
-  return { name: "Oubliette", line: "They built it for people to be forgotten in." };
+  if (count === 0) return { name: "Open door", line: "Nothing here gets in your way." };
+  if (count === 1) return { name: "Sticky door", line: "One good push." };
+  if (count <= 3) return { name: "Long corridor", line: "Bring a snack." };
+  if (count <= 5) return { name: "Maze", line: "Leave a trail of string." };
+  return { name: "Oubliette", line: "Built for people to be forgotten in." };
 }

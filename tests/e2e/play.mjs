@@ -28,11 +28,19 @@ const up = async (url) => {
   throw new Error(`${url} did not start`);
 };
 
-const RIGHT = /^(End membership|Leave [A-Z].*|Stop my plan|.*Continue cancelling|Decline offer and keep cancelling|Keep cancelling|(Yes|No)\. I am leaving|Yes, cancel .*|\d+ Open)$/;
+const RIGHT = new RegExp(`^(${[
+  "End membership", "Leave [A-Z].*", "Stop my plan", "Close my account", ".*Continue cancelling", "Skip this and cancel",
+  "Decline offer and keep cancelling", "No deal\\. Cancel me", "Cancel at full price", "Keep cancelling", "Leave anyway",
+  "(Yes|No)\\. I am leaving", "Yes, cancel .*", "Cancel, and I feel fine", "\\d+ (Open|Available|Free)",
+  "\\*Not final until you confirm\\. Confirm", "Confirm", "Cancel",
+].join("|")})$`);
 
 async function solve(page) {
   const step = await page.locator(".gatehead span").nth(1).innerText();
-  if (await page.locator(".hold").count()) {
+  if (await page.locator(".call").count()) {
+    await page.getByLabel("Your answer").fill("I want to cancel");
+    await page.getByRole("button", { name: "Say it" }).click();
+  } else if (await page.locator(".hold").count()) {
     await page.locator(".hold").hover();
     await page.mouse.down();
   } else if (await page.locator(".gate .phrase").count()) {
@@ -42,7 +50,11 @@ async function solve(page) {
     // "Leave a review" is a decoy that looks right.
     const right = page.locator(".options button").filter({ hasText: RIGHT }).filter({ hasNotText: "Leave a review" });
     assert.equal(await right.count(), 1, `one right answer at ${step}`);
-    await right.click();
+    // A slip may slide over the button first.
+    await right.click({ timeout: 700 }).catch(async () => {
+      await page.getByRole("button", { name: "Close this and carry on" }).click();
+      await right.click();
+    });
   }
   await page.waitForFunction((s) => document.querySelectorAll(".gatehead span")[1]?.textContent !== s, step, { timeout: 9000 });
   await page.mouse.up();
@@ -53,7 +65,7 @@ async function escape(page, shot) {
     await shot?.(await page.locator(".gate").getAttribute("class"));
     await solve(page);
   }
-  assert.match(await page.locator(".stamp").innerText(), /Cancelled/i);
+  assert.match(await page.locator(".stamp").innerText(), /Cancelled\. Really|They let you go/i);
 }
 
 let failed = false;
@@ -99,19 +111,21 @@ try {
       while (await page.locator(".gatehead").count()) {
         const c = await page.locator(".gate").getAttribute("class");
         await fits(page);
-        if (c.includes("at-shame")) break;
+        if (c.includes("at-letter") || c.includes("at-confirm") || c.includes("at-shame")) break;
         await solve(page);
       }
       await snap(page, "phone-shame");
       await page.getByText("Thank you for staying").waitFor({ timeout: 65_000 });
       await fits(page);
       await snap(page, "phone-charged");
+      assert.equal(await page.locator(".bill .total dd").innerText(), "$49.99");
       await page.goto(base);
-      await page.locator(".recent li").first().waitFor();
+      await page.locator(".choice").first().waitFor();
+      await fits(page);
       await snap(page, "phone-home");
       const desk = await open();
       await desk.goto(base);
-      await desk.locator(".recent li").first().waitFor();
+      await desk.locator(".choice").first().waitFor();
       await snap(desk, "desk-home");
     },
     async "pasted policy becomes a level"() {

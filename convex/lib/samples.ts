@@ -5,13 +5,13 @@ const SAMPLES = [
   {
     slug: "flexhaus",
     name: "Flexhaus Gym",
-    tagline: "Join in 9 seconds. Leave by post.",
+    tagline: "Join in one click. Leave by phone and by post.",
     policy: `You may cancel your membership at any time. To cancel, call our member happiness line between 10:00 and 10:45 on weekdays.
 Cancellation requests must also be made in writing.
 We require 30 days notice before your cancellation takes effect.
 You can freeze your membership instead of cancelling.
-Fees already paid are non-refundable after you cancel.
-You will lose access to your locker and its contents when you cancel.`,
+You will lose access to your locker and its contents when you cancel.
+Your cancellation is not complete until you confirm it.`,
   },
   {
     slug: "morning-crumb",
@@ -21,7 +21,8 @@ You will lose access to your locker and its contents when you cancel.`,
 To finish cancelling, call us and speak to a specialist.
 Tell us why you are leaving so we can disagree.
 Subscribers who cancel are shown a special offer.
-We do not refund part-months when you cancel.`,
+We do not refund part-months when you cancel.
+Your cancellation is not complete until you confirm it.`,
   },
   {
     slug: "noodle-crate",

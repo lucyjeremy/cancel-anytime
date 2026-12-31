@@ -11,6 +11,7 @@ export const gate = v.object({
   options: v.optional(v.array(v.object({ id: v.string(), label: v.string(), loud: v.boolean() }))),
   phrase: v.optional(v.string()),
   holdMs: v.optional(v.number()),
+  trick: v.optional(v.string()),
   answer: v.string(),
 });
 
@@ -41,6 +42,8 @@ export default defineSchema({
     startAt: v.number(),
     deadline: v.number(),
     holdAt: v.optional(v.number()),
+    /** What Greg heard last: his verdict and the word that did it. Never the recording. */
+    heard: v.optional(v.object({ verdict: v.string(), word: v.string(), reply: v.string(), times: v.number(), yeses: v.number() })),
     /** The scheduled charge. Escaping cancels it. */
     chargeId: v.optional(v.id("_scheduled_functions")),
     endedAt: v.optional(v.number()),
@@ -62,6 +65,9 @@ export default defineSchema({
     wrong: v.number(),
     trapped: v.number(),
   }).index("by_key_and_shard", ["key", "shard"]),
+
+  /** Greg's lines, spoken once by AssemblyAI and kept. */
+  clips: defineTable({ text: v.string(), file: v.id("_storage") }).index("by_text", ["text"]),
 
   races: defineTable({
     code: v.string(),

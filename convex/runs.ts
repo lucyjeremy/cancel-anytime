@@ -5,10 +5,14 @@ import type { Doc, Id } from "./_generated/dataModel";
 import { spend } from "./limits";
 import { findLevel } from "./levels";
 import { accepts, buildGate, buildGates, planGates, RUN_MS, toPublic, type Gate, type GateKind } from "./lib/gates";
-import { nickname } from "./lib/samples";
+import { judge, loses, REPLIES } from "./lib/greg";
+import { nickname, samples } from "./lib/samples";
 
 const SHARDS = 16;
+const isReal = (level: string) => !samples.some((sample) => sample.slug === level);
 export const PRICE_CENTS = 4999;
+/** Time to enjoy being a member before the clock starts. */
+const WELCOME_MS = 2_200;
 
 type Counts = { seen?: number; wrong?: number; trapped?: number };
 
@@ -29,7 +33,8 @@ export async function createRun(
 ) {
   const level = await findLevel(ctx, args.level);
   if (!level) throw new ConvexError("We can't find that subscription.");
-  const gates = buildGates(planGates(level.hoops), level.name, args.seed);
+  const real = level.source !== "sample";
+  const gates = buildGates(planGates(level.hoops, real), level.name, args.seed, real);
   const deadline = args.startAt + RUN_MS;
   const id = await ctx.db.insert("runs", {
     level: level.slug,
@@ -51,13 +56,13 @@ export async function createRun(
 }
 
 export const start = mutation({
-  args: { level: v.string(), again: v.optional(v.string()) },
-  handler: async (ctx, { level, again }) => {
+  args: { level: v.string(), again: v.optional(v.string()), quick: v.optional(v.boolean()) },
+  handler: async (ctx, { level, again, quick }) => {
     await spend(ctx, "start");
     // A returning customer keeps the name on their earlier bill. Nobody types one.
     const id = again === undefined ? null : ctx.db.normalizeId("runs", again);
     const player = id ? (await ctx.db.get(id))?.player : undefined;
-    return createRun(ctx, { level, seed: Math.floor(Math.random() * 2 ** 31), startAt: Date.now(), player });
+    return createRun(ctx, { level, seed: Math.floor(Math.random() * 2 ** 31), startAt: Date.now() + (quick ? 0 : WELCOME_MS), player });
   },
 });
 
@@ -110,6 +115,9 @@ export const get = query({
       holdAt: run.holdAt ?? null,
       ms: run.ms ?? null,
       stuckOn: last.kind,
+      race: run.race !== undefined,
+      heard: run.heard ?? null,
+      real: isReal(run.level),
       gate: current ? toPublic(current as Gate) : null,
     };
   },
@@ -152,49 +160,95 @@ export const hold = mutation({
   },
 });
 
+type Outcome = "through" | "back" | "ignored" | "escaped";
+
+async function advance(ctx: MutationCtx, run: Doc<"runs">, now: number, extra: Partial<Doc<"runs">> = {}): Promise<Outcome> {
+  const step = run.step + 1;
+  if (step < run.gates.length) {
+    await ctx.db.patch(run._id, { ...extra, step, holdAt: undefined });
+    return "through";
+  }
+  if (run.chargeId) await ctx.scheduler.cancel(run.chargeId);
+  await finish(ctx, run, "escaped", now);
+  return "escaped";
+}
+
+/** Back one step, with fresh paperwork for both, so the answers move. */
+async function sendBack(ctx: MutationCtx, run: Doc<"runs">, extra: Partial<Doc<"runs">> = {}): Promise<Outcome> {
+  await tally(ctx, run.gates[run.step].kind, { wrong: 1 });
+  const step = Math.max(0, run.step - 1);
+  const wrong = run.wrong + 1;
+  const gates = run.gates.map((g, i) =>
+    i === step || i === run.step
+      ? buildGate(
+          { kind: g.kind as GateKind, quote: g.quote, hoop: g.hoop },
+          run.levelName,
+          run.seed + i * 7919 + wrong * 104_729,
+          isReal(run.level),
+        )
+      : g,
+  );
+  await ctx.db.patch(run._id, { ...extra, step, wrong, gates, holdAt: undefined });
+  return "back";
+}
+
 /**
- * The only way through a gate. `step` makes a double click harmless: an answer
- * meant for a gate you already left is ignored.
+ * The way through every gate but Greg. `step` makes a double click harmless: an
+ * answer meant for a gate you already left is ignored.
  */
 export const answer = mutation({
   args: { run: v.id("runs"), step: v.number(), answer: v.string() },
-  handler: async (ctx, args): Promise<"through" | "back" | "ignored" | "escaped"> => {
+  handler: async (ctx, args): Promise<Outcome> => {
     const state = await live(ctx, args.run);
     if (!state || state.run.step !== args.step) return "ignored";
     const { run, now } = state;
     const gate = run.gates[run.step] as Gate;
-
+    if (gate.kind === "call") return "ignored";
     if (gate.kind === "hold") {
       // The server timed the hold itself. The client's word is not enough.
       if (run.holdAt === undefined || now - run.holdAt < gate.holdMs!) return "ignored";
     }
+    return accepts(gate, args.answer) ? advance(ctx, run, now) : sendBack(ctx, run);
+  },
+});
 
-    if (!accepts(gate, args.answer)) {
-      await tally(ctx, gate.kind, { wrong: 1 });
-      const step = Math.max(0, run.step - 1);
-      const wrong = run.wrong + 1;
-      // Fresh paperwork for both gates, so the answers move.
-      const gates = run.gates.map((g, i) =>
-        i === step || i === run.step
-          ? buildGate(
-              { kind: g.kind as GateKind, quote: g.quote, hoop: g.hoop },
-              run.levelName,
-              run.seed + i * 7919 + wrong * 104_729,
-            )
-          : g,
-      );
-      await ctx.db.patch(run._id, { step, wrong, gates, holdAt: undefined });
-      return "back";
-    }
+/** One thing said to Greg, typed or transcribed. `judge` decides, by the words. */
+async function reply(ctx: MutationCtx, args: { run: Id<"runs">; step: number; text: string }) {
+  const state = await live(ctx, args.run);
+  if (!state || state.run.step !== args.step || state.run.gates[args.step].kind !== "call") {
+    return { outcome: "ignored" as Outcome, verdict: "unclear", word: "", reply: "" };
+  }
+  const { run, now } = state;
+  const { verdict, word } = judge(args.text.slice(0, 300));
+  const times = (run.heard?.times ?? 0) + 1;
+  const lines = REPLIES[verdict];
+  const yeses = (run.heard?.yeses ?? 0) + (verdict === "yes" ? 1 : 0);
+  const heard = { verdict, word, reply: lines[(times - 1) % lines.length], times, yeses };
+  let outcome: Outcome = "ignored";
+  if (verdict === "out") outcome = await advance(ctx, run, now, { heard });
+  else if (loses(verdict)) outcome = await sendBack(ctx, run, { heard });
+  else await ctx.db.patch(run._id, { heard });
+  return { outcome, verdict, word, reply: heard.reply };
+}
 
-    const step = run.step + 1;
-    if (step < run.gates.length) {
-      await ctx.db.patch(run._id, { step, holdAt: undefined });
-      return "through";
-    }
-    if (run.chargeId) await ctx.scheduler.cancel(run.chargeId);
-    await finish(ctx, run, "escaped", now);
-    return "escaped";
+export const say = mutation({
+  args: { run: v.id("runs"), step: v.number(), text: v.string() },
+  handler: reply,
+});
+
+export const hear = internalMutation({
+  args: { run: v.id("runs"), step: v.number(), text: v.string() },
+  handler: reply,
+});
+
+/** Checked before a recording is sent anywhere, so only a live call costs anything. */
+export const pickUp = internalMutation({
+  args: { run: v.id("runs"), step: v.number() },
+  handler: async (ctx, args) => {
+    const state = await live(ctx, args.run);
+    if (!state || state.run.step !== args.step || state.run.gates[args.step].kind !== "call") return false;
+    await spend(ctx, "listen");
+    return true;
   },
 });
 

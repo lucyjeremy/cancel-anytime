@@ -15,12 +15,18 @@ const limits = new RateLimiter(components.rateLimiter, {
   readText: { kind: "token bucket", rate: 60, period: MINUTE, capacity: 60 },
   readTextEach: { kind: "token bucket", rate: 6, period: MINUTE, capacity: 10 },
   readUrl: { kind: "token bucket", rate: 40, period: HOUR, capacity: 20 },
+  listen: { kind: "token bucket", rate: 600, period: HOUR, capacity: 120, shards: 6 },
+  listenEach: { kind: "token bucket", rate: 20, period: MINUTE, capacity: 20 },
+  find: { kind: "token bucket", rate: 60, period: HOUR, capacity: 30 },
+  findEach: { kind: "token bucket", rate: 12, period: HOUR, capacity: 8 },
   readUrlEach: { kind: "token bucket", rate: 10, period: HOUR, capacity: 6 },
 });
 
 const BUSY = {
   start: "The office is swamped. Try again in a minute.",
   readText: "That's a lot of paperwork. Try again in a minute.",
+  listen: "Greg's line is jammed. Type it instead.",
+  find: "Too many searches at once. Paste a link instead, or try later.",
   readUrl: "Too many pages at once. Paste the text instead, or try later.",
 };
 

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "../convex/_generated/api";
 import { planGates } from "../convex/lib/gates";
-import { grade, HOOPS } from "../convex/lib/policy";
+import { counted, grade, GROUPS, HOOPS } from "../convex/lib/policy";
 import { Missing } from "./App";
 import { Copy, Failure, Link, Sheet } from "./parts";
 import { lastRun } from "./account";
@@ -19,8 +19,10 @@ export function LevelPage({ slug }: { slug: string }) {
 
   if (level === undefined) return <main className="desk narrow"><Sheet><p className="waiting">Finding the file…</p></Sheet></main>;
   if (!level) return <Missing />;
-  const verdict = grade(level.hoops.length);
-  const steps = planGates(level.hoops).length;
+  const count = counted(level.hoops);
+  const verdict = grade(count);
+  const real = level.source !== "sample";
+  const steps = planGates(level.hoops, real).length;
 
   const act = (work: () => Promise<string>) => async () => {
     setBusy(true);
@@ -36,14 +38,21 @@ export function LevelPage({ slug }: { slug: string }) {
         {level.url
           ? <p className="muted source">Read from <a href={level.url} rel="noreferrer nofollow" target="_blank">{level.url}</a></p>
           : <p className="muted">{level.tagline}</p>}
-        <p className="verdict"><b>{verdict.name}.</b> {level.hoops.length > 0 && `${level.hoops.length} ${level.hoops.length === 1 ? "hoop" : "hoops"} found. `}{verdict.line}{level.hoops.length > steps && ` We squeezed them into ${steps} steps.`}</p>
-        {level.hoops.length > 0 && (
-          <dl className="hoops">
-            {level.hoops.map((h) => (
-              <div key={h.kind}><dt>{HOOPS[h.kind].label}</dt><dd>“{h.quote}”</dd></div>
-            ))}
-          </dl>
-        )}
+        <p className="verdict">
+          <b>{verdict.name}.</b> {count > 0 && `${count} ${count === 1 ? "hoop" : "hoops"} found. `}{verdict.line}{" "}
+          {`${steps} ${steps === 1 ? "step" : "steps"} to play.`}
+        </p>
+        {(["way", "cost", "ordinary"] as const).map((group) => {
+          const found = level.hoops.filter((h) => HOOPS[h.kind].group === group);
+          return found.length > 0 && (
+            <section key={group}>
+              <h2 className="group">{GROUPS[group]}</h2>
+              <dl className="hoops">
+                {found.map((h) => <div key={h.kind}><dt>{HOOPS[h.kind].label}</dt><dd>“{h.quote}”</dd></div>)}
+              </dl>
+            </section>
+          );
+        })}
         <div className="row">
           <button className="btn solid big" disabled={busy} onClick={act(async () => `/run/${await start({ level: slug, again: lastRun() })}`)}>Start cancelling</button>
           <button className="btn big" disabled={busy} onClick={act(async () => `/race/${await open({ level: slug, key: playerKey() })}`)}>Race friends</button>

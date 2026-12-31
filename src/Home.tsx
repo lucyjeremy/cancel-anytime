@@ -3,27 +3,31 @@ import * as Sentry from "@sentry/react";
 import { useAction, useMutation, useQuery } from "convex/react";
 import { api } from "../convex/_generated/api";
 import { lastRun, settle, useAccount } from "./account";
+import { openMic } from "./mic";
 import { Failure, Link, Sheet } from "./parts";
-import { dollars, GATE_NAMES, go, message, seconds, useNow, useOffset } from "./util";
+import { dollars, gateName, go, message, playerKey, seconds, useNow, useOffset } from "./util";
 
 export function Home() {
   const samples = useQuery(api.levels.list, {});
   const start = useMutation(api.runs.start);
   useOffset();
+  const open = useMutation(api.races.open);
+  const voice = useQuery(api.voice.available, {});
   const [choice, setChoice] = useState("flexhaus");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
-  async function begin() {
+  const act = (work: () => Promise<string>) => async () => {
     setBusy(true);
     setError("");
     try {
-      go(`/run/${await start({ level: choice, again: lastRun() })}`);
+      go(await work());
     } catch (e) {
       setError(message(e));
       setBusy(false);
     }
-  }
+  };
+  const begin = async () => `/run/${await start({ level: choice, again: lastRun() })}`;
 
   return (
     <main className="desk home">
@@ -31,8 +35,8 @@ export function Home() {
       <Sheet copies className="hero">
         <h1 className="wordmark">Cancel<br />Anytime</h1>
         <p className="lead">
-          You have 60 seconds to cancel a subscription. If you don't, the server charges you $49.99,
-          even if you close the tab.
+          Joining takes one click. You have 60 seconds to get out. If you don't, the server charges you
+          $49.99, even if you close the tab.
         </p>
         <fieldset className="choices">
           <legend>I would like to stop paying</legend>
@@ -44,10 +48,20 @@ export function Home() {
           )) ?? <p className="muted waiting">Fetching the paperwork…</p>}
         </fieldset>
         <div className="row">
-          <button className="btn solid big" onClick={begin} disabled={busy || !samples}>
-            {busy ? "Starting the clock…" : "Start cancelling"}
+          <button className="btn solid big" onClick={act(begin)} disabled={busy || !samples}>
+            {busy ? "Signing you up…" : "Start cancelling"}
           </button>
-          <Link to={`/s/${choice}`}>Read the policy or race a friend</Link>
+          <button className="btn big" disabled={busy || !samples} onClick={act(async () => `/race/${await open({ level: choice, key: playerKey() })}`)}>
+            Race a friend
+          </button>
+        </div>
+        <div className="row">
+          {voice && (
+            <button className="textlink" disabled={busy || !samples} onClick={act(async () => { await openMic(); return begin(); })}>
+              Start with your voice (uses the microphone)
+            </button>
+          )}
+          <Link to={`/s/${choice}`}>Read the policy first</Link>
         </div>
         <Failure>{error}</Failure>
         <p className="muted small">Pretend money. These three companies are made up. The tactics are real.</p>
@@ -110,7 +124,7 @@ function RealPages() {
   return (
     <Sheet className="real">
       <h2>Real ones, playable</h2>
-      <p>Levels built from these companies' own cancellation pages, in their own words.</p>
+      <p>Each step comes from a sentence on the company's own cancellation page. The jokes are ours.</p>
       <ul>
         {pages.map((page) => (
           <li key={page.slug}>
@@ -125,7 +139,9 @@ function RealPages() {
 
 function Ledger() {
   const ledger = useQuery(api.office.ledger, {});
-  if (!ledger) return <Sheet tone="canary" className="ledger"><p className="waiting">Opening the ledger…</p></Sheet>;
+  if (!ledger) return null;
+  // An empty room is no advert. The ledger opens once enough people have been through.
+  if (ledger.started < 25) return null;
   const worst = Math.max(1, ...ledger.gates.map((g) => g.stuck));
   return (
     <Sheet tone="canary" className="ledger">
@@ -141,7 +157,7 @@ function Ledger() {
           <ul className="bars">
             {ledger.gates.slice(0, 6).map((g) => (
               <li key={g.kind}>
-                <span>{GATE_NAMES[g.kind]}</span>
+                <span>{gateName(g.kind)}</span>
                 <span className="track"><i style={{ width: `${(g.stuck / worst) * 100}%` }} /></span>
                 <span className="num">{g.stuck}</span>
               </li>
@@ -157,7 +173,7 @@ function Ledger() {
               <b>{r.player}</b>{" "}
               {r.status === "escaped"
                 ? <>left {r.level} in {seconds(r.ms)}</>
-                : <><em>charged</em> by {r.level}, stuck at {GATE_NAMES[r.stuckOn].toLowerCase()}</>}
+                : <><em>charged</em> by {r.level}, stuck at {gateName(r.stuckOn).toLowerCase()}</>}
             </li>
           ))}
         </ul>

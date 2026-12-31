@@ -3,6 +3,7 @@ import { useMutation } from "convex/react";
 import { ConvexError } from "convex/values";
 import * as Sentry from "@sentry/react";
 import { api } from "../convex/_generated/api";
+import type { GateKind } from "../convex/lib/gates";
 
 const listeners = new Set<() => void>();
 export function go(path: string, replace = false) {
@@ -82,7 +83,11 @@ export const seconds = (ms: number) => (ms / 1000).toFixed(1) + "s";
 export const dollars = (cents: number) =>
   (cents / 100).toLocaleString("en-US", { style: "currency", currency: "USD" });
 
-export const GATE_NAMES: Record<string, string> = {
+const GATE_NAMES: Record<GateKind, string> = {
   maze: "Hidden link", hold: "Phone queue", letter: "Written letter", window: "Notice period",
   reason: "Exit survey", offer: "Retention offer", negative: "Double negative", shame: "Guilt trip",
+  call: "Greg", confirm: "Final confirmation", exit: "Last button",
 };
+
+/** Stored runs keep their step as text, so an old or unknown one still gets a name. */
+export const gateName = (kind: string) => GATE_NAMES[kind as GateKind] ?? "Paperwork";

@@ -7,8 +7,9 @@ import type { Id } from "../convex/_generated/dataModel";
 import { Missing } from "./App";
 import { leftAt, remember, settle, useAccount, useWalkout } from "./account";
 import { Copy, Failure, Link, Mute, Sheet } from "./parts";
+import { Call } from "./Greg";
 import * as sound from "./sound";
-import { dollars, GATE_NAMES, go, message, seconds, useNow, useOffset } from "./util";
+import { dollars, gateName, go, message, seconds, useNow, useOffset } from "./util";
 
 type View = NonNullable<FunctionReturnType<typeof api.runs.get>>;
 type Gate = NonNullable<View["gate"]>;
@@ -26,6 +27,7 @@ export function Play({ run, view, after }: { run: Id<"runs">; view: View; after?
   const now = useNow(offset, view.status === "running");
   const waitingSince = useConvexConnectionState().timeOfOldestInflightRequest;
   const [back, setBack] = useState(false);
+  const [slip, setSlip] = useState(-1);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -48,6 +50,7 @@ export function Play({ run, view, after }: { run: Id<"runs">; view: View; after?
   if (!running) return <Ending run={run} view={view} after={after} />;
 
   const wait = view.startAt - now;
+  if (offset !== null && wait > 0 && !view.race) return <Welcome view={view} />;
   // Until the clocks agree, don't show a step that may not have started.
   if (offset === null || wait > 0) {
     return <Sheet copies className="countdown"><p className="lead">Pens ready</p><p className="figure huge">{offset === null ? "…" : Math.ceil(wait / 1000)}</p></Sheet>;
@@ -90,16 +93,55 @@ export function Play({ run, view, after }: { run: Id<"runs">; view: View; after?
           {Array.from({ length: view.total }, (_, i) => <i key={i} className={i < view.step ? "done" : ""} />)}
         </div>
         <div role="status" className="backnote">
-          {back && <p key={view.wrong}><b className="stamp small">Welcome back!</b> Wrong one. You're on step {view.step + 1} and the answers have moved.</p>}
+          {back && (
+            <p key={view.wrong}>
+              <b className="stamp small">Welcome back!</b>{" "}
+              {view.heard?.verdict === "yes" ? <>Greg heard “{view.heard.word}”. That renews your plan.</> : view.heard?.verdict === "stay" ? <>Greg heard “{view.heard.word}”.</> : "Wrong one."}{" "}
+              You're on step {view.step + 1} and the answers have moved.
+            </p>
+          )}
         </div>
-        <GateBody key={`${view.step}-${view.wrong}`} gate={gate} run={run} holdAt={view.holdAt} now={now} busy={busy} answer={answer} />
+        {gate.kind === "call"
+          ? <Call key={`${view.step}-${view.wrong}`} run={run} step={view.step} question={gate.title} heard={view.heard} back={() => setBack(true)} />
+          : <GateBody key={`${view.step}-${view.wrong}`} gate={gate} run={run} holdAt={view.holdAt} now={now} busy={busy} answer={answer} />}
+        {gate.trick === "slip" && slip !== view.step && <Slip shut={() => setSlip(view.step)} keep={() => answer("keep")} busy={busy} />}
         {gate.quote
-          ? <p className="quote"><b>{gate.hoop}.</b> Their words: “{gate.quote}”</p>
+          ? <p className="quote"><b>{gate.hoop}.</b> Their words: “{gate.quote}”{view.real && " The joke is ours."}{gate.kind === "call" && view.real && " Greg works for us, not for them."}</p>
           : <p className="quote"><b>House step.</b> We added this one.</p>}
         <Failure>{error}</Failure>
       </Sheet>
       {after}
     </>
+  );
+}
+
+/** One click and you're in. */
+function Welcome({ view }: { view: View }) {
+  useEffect(() => sound.welcome(), []);
+  return (
+    <Sheet copies className="countdown welcome">
+      <div><span className="stamp ok">Member</span></div>
+      <p className="lead" role="status">Joined in one click. Welcome to {view.levelName}, {view.player}!</p>
+      <p>First payment: $49.99, in 60 seconds.</p>
+    </Sheet>
+  );
+}
+
+/** Slides over the form a moment after you start reading it. */
+function Slip({ shut, keep, busy }: { shut: () => void; keep: () => void; busy: boolean }) {
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    const id = setTimeout(() => { setShown(true); sound.paper(); }, 900);
+    return () => clearTimeout(id);
+  }, []);
+  if (!shown) return null;
+  return (
+    <div className="slip" role="dialog" aria-label="Wait! An offer from Greg">
+      <p className="title">Wait!</p>
+      <p>Greg has found you a tote bag.</p>
+      <button className="btn solid big" disabled={busy} onClick={keep}>Keep me, and the bag</button>
+      <button className="quiet" onClick={shut}>Close this and carry on</button>
+    </div>
   );
 }
 
@@ -118,6 +160,9 @@ function GateBody({ gate, run, holdAt, now, busy, answer }: {
 }) {
   const heading = useRef<HTMLHeadingElement>(null);
   const [text, setText] = useState("");
+  // The invented companies celebrate too early. The clock above is still running.
+  const fake = gate.kind === "confirm" && gate.options!.length === 3;
+  useEffect(() => { if (fake) sound.free(); }, [fake]);
   // Move focus with the player so keyboards and screen readers keep up.
   useEffect(() => {
     heading.current?.focus({ preventScroll: true });
@@ -126,8 +171,10 @@ function GateBody({ gate, run, holdAt, now, busy, answer }: {
 
   return (
     <>
+      {fake && <div aria-hidden="true"><span className="stamp ok">Cancelled</span></div>}
       <h1 className="title" ref={heading} tabIndex={-1}>{gate.title}</h1>
       <p className="lead">{gate.body}</p>
+      {fake && <dl className="bill"><div className="total"><dt>Amount due</dt><dd>$49.99*</dd></div></dl>}
       {gate.kind === "hold" && <Hold run={run} need={gate.holdMs!} holdAt={holdAt} now={now} done={() => answer("held")} />}
       {gate.phrase && (
         <form onSubmit={(e) => { e.preventDefault(); answer(text); }}>
@@ -213,6 +260,8 @@ function Ending({ run, view, after }: { run: Id<"runs">; view: View; after?: Rea
   }, [run]);
   const won = view.status === "escaped";
   useEffect(() => (won ? sound.free() : sound.charge()), [won]);
+  /** A real page with next to nothing in the way deserves saying so. */
+  const letGo = won && view.real && view.total <= 2;
   const missed = !won && away !== null && away < view.deadline ? view.deadline - away : null;
   const home = `${location.origin}/s/${view.level}`;
   const boast = `I had 60 seconds to cancel ${view.levelName} in Cancel Anytime, a game. ${
@@ -223,25 +272,26 @@ function Ending({ run, view, after }: { run: Id<"runs">; view: View; after?: Rea
   return (
     <>
       <Sheet tone={won ? "white" : "pink"} copies={won} className="ending">
-        <div aria-hidden="true"><span className={`stamp ${won ? "ok" : ""}`}>{won ? "Cancelled" : "Charged $49.99"}</span></div>
+        <div aria-hidden="true"><span className={`stamp ${won ? "ok" : ""}`}>{won ? (letGo ? "They let you go" : "Cancelled. Really.") : "Charged $49.99"}</span></div>
         <h1 className="title" ref={heading} tabIndex={-1}><span className="sr">{won ? "Cancelled." : "Charged $49.99."} </span>{won ? `You left ${view.levelName}` : missed !== null ? "You walked out. We charged you anyway." : "Thank you for staying"}</h1>
         <p className="lead">
           {won
             ? <>It took {seconds(view.ms!)}. {view.wrong === 0 ? "You didn't put a foot wrong." : `They pulled you back ${view.wrong} ${view.wrong === 1 ? "time" : "times"}.`}</>
             : missed !== null
             ? <>You left with {seconds(missed)} on the clock, at step {view.step + 1} of {view.total}. The charge was booked the moment you started, and closing a tab isn't cancelling.</>
-            : <>Time ran out at step {view.step + 1} of {view.total}: {GATE_NAMES[view.stuckOn].toLowerCase()}. The charge was booked the moment you started.</>}
+            : <>Time ran out at step {view.step + 1} of {view.total}: {gateName(view.stuckOn).toLowerCase()}. The charge was booked the moment you started.</>}
         </p>
         <dl className="bill">
           <div><dt>Customer</dt><dd>{view.player}</dd></div>
           <div><dt>Steps cleared</dt><dd>{view.step} of {view.total}</dd></div>
           <div><dt>Wrong turns</dt><dd>{view.wrong}</dd></div>
+          {!!view.heard?.yeses && <div><dt>Times you said yes to Greg</dt><dd>{view.heard.yeses}</dd></div>}
           <div className="total"><dt>Amount due</dt><dd>{won ? "$0.00" : "$49.99"}</dd></div>
           {account && account.charges > (won ? 0 : 1) && <div><dt>Your account so far</dt><dd>{account.charges} charges, {dollars(account.owedCents)}</dd></div>}
         </dl>
         <div className="row">
           {!after && (
-            <button className="btn solid big" onClick={() => start({ level: view.level, again: run }).then((id) => go(`/run/${id}`, true), (e) => setError(message(e)))}>
+            <button className="btn solid big" onClick={() => start({ level: view.level, again: run, quick: true }).then((id) => go(`/run/${id}`, true), (e) => setError(message(e)))}>
               {won ? "Go again" : "Try to cancel again"}
             </button>
           )}

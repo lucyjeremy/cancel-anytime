@@ -18,6 +18,7 @@ import type * as limits from "../limits.js";
 import type * as office from "../office.js";
 import type * as races from "../races.js";
 import type * as runs from "../runs.js";
+import type * as voice from "../voice.js";
 
 import type {
   ApiFromModules,
@@ -36,6 +37,7 @@ declare const fullApi: ApiFromModules<{
   office: typeof office;
   races: typeof races;
   runs: typeof runs;
+  voice: typeof voice;
 }>;
 
 /**

@@ -3,7 +3,7 @@ import { internalMutation, query } from "./_generated/server";
 import { samples } from "./lib/samples";
 import { PRICE_CENTS } from "./runs";
 
-const KINDS = ["maze", "hold", "letter", "window", "reason", "offer", "negative", "shame"];
+const KINDS = ["maze", "hold", "call", "letter", "window", "reason", "offer", "negative", "shame", "confirm"];
 
 /** The public ledger: who is inside, who got out, and where people get stuck. */
 export const ledger = query({
