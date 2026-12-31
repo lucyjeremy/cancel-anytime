@@ -88,6 +88,42 @@ export const keep = internalMutation({
   handler: async (ctx, args) => void (await ctx.db.insert("clips", args)),
 });
 
+async function speech(key: string, body: object): Promise<ArrayBuffer> {
+  const response = await fetch("https://tts.us.assemblyai.com/v1/speech", {
+    method: "POST",
+    headers: { Authorization: key, "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  if (!response.ok) throw new Error(`Speech failed with ${response.status}: ${(await response.text()).slice(0, 200)}`);
+  return response.arrayBuffer();
+}
+
+/**
+ * Says each line in a made-up voice, hears it back, and judges it. This is how
+ * docs/voice.md was measured. Run by hand: `node tests/voice/run.mjs`.
+ */
+export const rehearse = internalAction({
+  args: { lines: v.array(v.object({ say: v.string(), voice: v.string(), noise: v.number() })) },
+  handler: async (_ctx, { lines }): Promise<{ heard: string; verdict: string; ms: number; seconds: number }[]> => {
+    const key = process.env.ASSEMBLYAI_API_KEY;
+    if (!key) throw new Error("Set ASSEMBLYAI_API_KEY first.");
+    const out = [];
+    for (const { say, voice, noise } of lines) {
+      const wav = await speech(key, { text: say, voice_id: voice, encoding: "pcm_s16le", container: "wav", sample_rate: 16_000 });
+      const data = new DataView(wav);
+      // Hiss at a share of full volume, for a bad line or a loud room.
+      for (let at = 44; noise > 0 && at + 1 < wav.byteLength; at += 2) {
+        const value = data.getInt16(at, true) + (Math.random() * 2 - 1) * noise * 32767;
+        data.setInt16(at, Math.max(-32768, Math.min(32767, value)), true);
+      }
+      const started = Date.now();
+      const heard = await transcribe(new Uint8Array(wav), key).catch(() => "(failed)");
+      out.push({ heard, verdict: judge(heard).verdict, ms: Date.now() - started, seconds: (wav.byteLength - 44) / 32_000 });
+    }
+    return out;
+  },
+});
+
 /** Speaks Greg's lines once and keeps them, so no player pays or waits for it. Run by hand. */
 export const recordGreg = internalAction({
   args: {},
@@ -96,13 +132,8 @@ export const recordGreg = internalAction({
     if (!key) throw new Error("Set ASSEMBLYAI_API_KEY first.");
     const lines = await ctx.runQuery(internal.voice.missing, {});
     for (const text of lines) {
-      const response = await fetch("https://tts.us.assemblyai.com/v1/speech", {
-        method: "POST",
-        headers: { Authorization: key, "Content-Type": "application/json" },
-        body: JSON.stringify({ text, voice_id: "aai-montgomery", encoding: "mp3" }),
-      });
-      if (!response.ok) throw new Error(`Speech failed with ${response.status}: ${(await response.text()).slice(0, 200)}`);
-      const file = await ctx.storage.store(new Blob([await response.arrayBuffer()], { type: "audio/mpeg" }));
+      const sound = await speech(key, { text, voice_id: "aai-montgomery", encoding: "mp3" });
+      const file = await ctx.storage.store(new Blob([sound], { type: "audio/mpeg" }));
       await ctx.runMutation(internal.voice.keep, { text, file });
     }
     return lines.length;

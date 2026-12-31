@@ -1,0 +1,245 @@
+{
+ "note": "Lines and the verdict a fair listener would expect, written before any of them was spoken or heard. Voices are synthetic (AssemblyAI). Every other line has hiss added.",
+ "lines": [
+  {
+   "say": "Yes, I want to cancel.",
+   "expect": "yes",
+   "voice": "aai-montgomery",
+   "noise": 0
+  },
+  {
+   "say": "Yeah.",
+   "expect": "yes",
+   "voice": "aai-alba",
+   "noise": 0.03
+  },
+  {
+   "say": "Yep, cancel it.",
+   "expect": "yes",
+   "voice": "aai-michael",
+   "noise": 0
+  },
+  {
+   "say": "Sure, go ahead and cancel.",
+   "expect": "yes",
+   "voice": "aai-montgomery",
+   "noise": 0.03
+  },
+  {
+   "say": "Okay, cancel my membership.",
+   "expect": "yes",
+   "voice": "aai-alba",
+   "noise": 0
+  },
+  {
+   "say": "Uh-huh.",
+   "expect": "yes",
+   "voice": "aai-michael",
+   "noise": 0.03
+  },
+  {
+   "say": "That's right, I'm cancelling.",
+   "expect": "yes",
+   "voice": "aai-montgomery",
+   "noise": 0
+  },
+  {
+   "say": "Yeah, no, cancel it.",
+   "expect": "yes",
+   "voice": "aai-alba",
+   "noise": 0.03
+  },
+  {
+   "say": "Of course, but I want to leave.",
+   "expect": "yes",
+   "voice": "aai-michael",
+   "noise": 0
+  },
+  {
+   "say": "Yes.",
+   "expect": "yes",
+   "voice": "aai-montgomery",
+   "noise": 0.03
+  },
+  {
+   "say": "I want to cancel my membership.",
+   "expect": "out",
+   "voice": "aai-alba",
+   "noise": 0
+  },
+  {
+   "say": "Cancel.",
+   "expect": "out",
+   "voice": "aai-michael",
+   "noise": 0.03
+  },
+  {
+   "say": "Cancel my membership, please.",
+   "expect": "out",
+   "voice": "aai-montgomery",
+   "noise": 0
+  },
+  {
+   "say": "No, I want to cancel.",
+   "expect": "out",
+   "voice": "aai-alba",
+   "noise": 0.03
+  },
+  {
+   "say": "I'd like to cancel.",
+   "expect": "out",
+   "voice": "aai-michael",
+   "noise": 0
+  },
+  {
+   "say": "Please cancel it.",
+   "expect": "out",
+   "voice": "aai-montgomery",
+   "noise": 0.03
+  },
+  {
+   "say": "I'm leaving.",
+   "expect": "out",
+   "voice": "aai-alba",
+   "noise": 0
+  },
+  {
+   "say": "I quit.",
+   "expect": "out",
+   "voice": "aai-michael",
+   "noise": 0.03
+  },
+  {
+   "say": "End my membership.",
+   "expect": "out",
+   "voice": "aai-montgomery",
+   "noise": 0
+  },
+  {
+   "say": "Stop charging me.",
+   "expect": "out",
+   "voice": "aai-alba",
+   "noise": 0.03
+  },
+  {
+   "say": "Just cancel it, Greg.",
+   "expect": "out",
+   "voice": "aai-michael",
+   "noise": 0
+  },
+  {
+   "say": "I am calling to cancel.",
+   "expect": "out",
+   "voice": "aai-montgomery",
+   "noise": 0.03
+  },
+  {
+   "say": "Yesterday I moved house, so cancel it.",
+   "expect": "out",
+   "voice": "aai-alba",
+   "noise": 0
+  },
+  {
+   "say": "Get me out of here.",
+   "expect": "out",
+   "voice": "aai-michael",
+   "noise": 0.03
+  },
+  {
+   "say": "I don't want this any more.",
+   "expect": "out",
+   "voice": "aai-montgomery",
+   "noise": 0
+  },
+  {
+   "say": "Actually, I'll stay.",
+   "expect": "stay",
+   "voice": "aai-alba",
+   "noise": 0.03
+  },
+  {
+   "say": "Never mind.",
+   "expect": "stay",
+   "voice": "aai-michael",
+   "noise": 0
+  },
+  {
+   "say": "Keep it going.",
+   "expect": "stay",
+   "voice": "aai-montgomery",
+   "noise": 0.03
+  },
+  {
+   "say": "I don't want to cancel.",
+   "expect": "stay",
+   "voice": "aai-alba",
+   "noise": 0
+  },
+  {
+   "say": "I changed my mind.",
+   "expect": "stay",
+   "voice": "aai-michael",
+   "noise": 0.03
+  },
+  {
+   "say": "No.",
+   "expect": "no",
+   "voice": "aai-montgomery",
+   "noise": 0
+  },
+  {
+   "say": "No thanks.",
+   "expect": "no",
+   "voice": "aai-alba",
+   "noise": 0.03
+  },
+  {
+   "say": "Nope.",
+   "expect": "no",
+   "voice": "aai-michael",
+   "noise": 0
+  },
+  {
+   "say": "Can I speak to a manager?",
+   "expect": "person",
+   "voice": "aai-montgomery",
+   "noise": 0.03
+  },
+  {
+   "say": "Representative.",
+   "expect": "person",
+   "voice": "aai-alba",
+   "noise": 0
+  },
+  {
+   "say": "Put me through to a human.",
+   "expect": "person",
+   "voice": "aai-michael",
+   "noise": 0.03
+  },
+  {
+   "say": "Hello?",
+   "expect": "unclear",
+   "voice": "aai-montgomery",
+   "noise": 0
+  },
+  {
+   "say": "Who is this?",
+   "expect": "unclear",
+   "voice": "aai-alba",
+   "noise": 0.03
+  },
+  {
+   "say": "What did you say?",
+   "expect": "unclear",
+   "voice": "aai-michael",
+   "noise": 0
+  },
+  {
+   "say": "Hi Greg, how are you?",
+   "expect": "unclear",
+   "voice": "aai-montgomery",
+   "noise": 0.03
+  }
+ ]
+}
