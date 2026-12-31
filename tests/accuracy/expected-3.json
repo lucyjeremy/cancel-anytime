@@ -1,0 +1,275 @@
+{
+  "read": "2026-12-31",
+  "labelled": "Same method as expected.json, after the rules were frozen at version 9.",
+  "disagreements": 1,
+  "pages": [
+    {
+      "page": "babbel",
+      "url": "https://support.babbel.com/hc/en-us/articles/205600298-How-can-I-cancel-a-subscription-",
+      "words": 428,
+      "sha256": "34ebd1cb865069a3b384bdb3179b3ede45872ca099bef8de1276aa68792e10b6",
+      "expected": [
+        {
+          "kind": "login",
+          "quote": "1. Go to [babbel.com](https://my.babbel.com/) and log in to your account"
+        },
+        {
+          "kind": "notice",
+          "quote": "You can cancel your subscription at any time up to the day before it renews."
+        },
+        {
+          "kind": "otherStore",
+          "quote": "If you subscribed using the Google Play Store, you can manage your subscriptions directly [here](https://support.google.com/googleplay/workflow/9827184), or follow these steps:"
+        }
+      ]
+    },
+    {
+      "page": "calm",
+      "url": "https://support.calm.com/hc/en-us/articles/115002473607-How-to-Cancel-Your-Subscription-or-Free-Trial",
+      "words": 675,
+      "sha256": "473edb83513e285e9c826d7d2d6dfdf0d05dbb5bfd0826c124d2c845725a853b",
+      "expected": [
+        {
+          "kind": "login",
+          "quote": "1. Log in to your Calm account on a web browser at [calm.com/login](https://www.calm.com/login)."
+        },
+        {
+          "kind": "noRefund",
+          "quote": "Canceling a subscription does **not** automatically generate a refund."
+        },
+        {
+          "kind": "otherStore",
+          "quote": "No. All subscriptions must be canceled through the original purchase platform (Calm.com, Apple, or Google Play)."
+        }
+      ]
+    },
+    {
+      "page": "coursera",
+      "url": "https://learner.coursera.help/hc/articles/216348123-Cancel-a-subscription",
+      "words": 870,
+      "sha256": "73731e48a8437ecc32f6a9e3de0dc05973c58cf00fd222649010435e7db488e9",
+      "expected": [
+        {
+          "kind": "dataLoss",
+          "quote": "When you cancel a subscription, you will lose access to the included content after your current payment period ends."
+        },
+        {
+          "kind": "login",
+          "quote": "1. Log in to [Coursera.org](http://coursera.org/)"
+        },
+        {
+          "kind": "noRefund",
+          "quote": "Canceling your subscription won't refund past payments, but will stop all future payments."
+        },
+        {
+          "kind": "otherStore",
+          "quote": "If you started your subscription in the Coursera mobile app, your subscription is managed via either Apple or Google Play."
+        }
+      ]
+    },
+    {
+      "page": "crunchyroll",
+      "url": "https://help.crunchyroll.com/article/how-do-i-cancel-my-membership",
+      "words": 1450,
+      "sha256": "ca33b664600a92817aac54c84807725750c195f290c57d5268861a46a3b8f24b",
+      "expected": [
+        {
+          "kind": "confirm",
+          "quote": "4. Click **No thanks, Finish Cancellation**."
+        },
+        {
+          "kind": "login",
+          "quote": "1. Using a web browser, log into your Crunchyroll account and select your profile."
+        },
+        {
+          "kind": "offer",
+          "quote": "4. Scroll down and tap **Pause my Subscription**."
+        },
+        {
+          "kind": "otherStore",
+          "quote": "If your membership is linked to a partner service, you’ll need to cancel your membership directly through their platform."
+        },
+        {
+          "kind": "survey",
+          "quote": "5. You can optionally share feedback about why you're cancelling, then click **Submit and exit**. If you'd rather not say, click **Skip and exit**."
+        }
+      ]
+    },
+    {
+      "page": "doordash",
+      "url": "https://help.doordash.com/en-us/consumers/article/how-do-i-cancel-my-dashpass-subscription",
+      "words": 260,
+      "sha256": "d12e15374bf410ab0cff3f073e5832759cf3dd4fbaba6a9ee8d8b3bff12361ea",
+      "expected": [
+        {
+          "kind": "confirm",
+          "quote": "6\\. Select “Cancel DashPass”"
+        },
+        {
+          "kind": "dataLoss",
+          "quote": "If you cancel during a free period, your benefits will be terminated immediately."
+        },
+        {
+          "kind": "notice",
+          "quote": "To avoid charges for the next subscription period, you must cancel your DashPass membership 24 hours before your next scheduled payment."
+        },
+        {
+          "kind": "offer",
+          "quote": "1\\. If you choose to “Pause” your membership instead of canceling, select “Pause Membership” on the “Manage DashPass” page."
+        },
+        {
+          "kind": "survey",
+          "quote": "5\\. Select a reason for your cancellation and select “Select reason.”"
+        }
+      ]
+    },
+    {
+      "page": "masterclass",
+      "url": "https://masterclass.com/help-center/masterclass/answers/cancelling-your-subscription-renewal--id--M2McWBvNTh-WNRR6llmkAw",
+      "words": 604,
+      "sha256": "bff18f36d0da56de98021a31dcc391e07817a5ed694c2454659a70a1821e0dc1",
+      "expected": [
+        {
+          "kind": "chat",
+          "quote": "If you no longer have access to the email inbox used when signing up for MasterClass, please [contact support](https://www.masterclass.com/help-center/chat) and provide relevant information about your purchase (account holder’s name, old email address, transaction number, date of purchase, etc.)."
+        },
+        {
+          "kind": "confirm",
+          "quote": "4. On the next screen, select **Cancel Now** to confirm and complete your cancellation."
+        },
+        {
+          "kind": "login",
+          "quote": "1. Log into your account at [www.masterclass.com](https://www.masterclass.com/)."
+        },
+        {
+          "kind": "otherStore",
+          "quote": "If you purchased your subscription through the iOS App Store or Google Play, cancellations must be completed directly through the respective app store."
+        }
+      ]
+    },
+    {
+      "page": "patreon",
+      "url": "https://support.patreon.com/hc/en-us/articles/360005502572-Cancel-my-membership",
+      "words": 1073,
+      "sha256": "04b96dc23517d654f405a8351d5599378696ca228be3dd16abb5ab9009235fae",
+      "expected": [
+        {
+          "kind": "confirm",
+          "quote": "5. Click on **Cancel membership**, then **confirm cancellation**"
+        },
+        {
+          "kind": "dataLoss",
+          "quote": "You'll retain access to paid content until the end of your billing period. After that, access ends unless you re-subscribe."
+        },
+        {
+          "kind": "login",
+          "quote": "1. Log in to your account and switch to your member profile (if applicable)"
+        },
+        {
+          "kind": "noRefund",
+          "quote": "Patreon doesn't typically offer refunds since payments go directly to creators."
+        },
+        {
+          "kind": "survey",
+          "quote": "7. Optionally, complete the anonymous exit survey to share feedback with the creator"
+        }
+      ]
+    },
+    {
+      "page": "skillshare",
+      "url": "https://help.skillshare.com/hc/en-us/articles/115001701651-How-do-I-cancel-my-Skillshare-subscription",
+      "words": 377,
+      "sha256": "3de26ba77e904351a4ab302dfe16d7e13d1c29258759c102caeeac92195e75e2",
+      "expected": [
+        {
+          "kind": "chat",
+          "quote": "Cancellation terms depend on your organization’s agreement. Contact your organization’s administrator or reach out to [teamhelp@skillshare.com](mailto:teamhelp@skillshare.com) for support."
+        },
+        {
+          "kind": "confirm",
+          "quote": "4. Follow the prompts to confirm your cancellation."
+        },
+        {
+          "kind": "dataLoss",
+          "quote": "Once the billing period ends, you’ll lose access to:"
+        },
+        {
+          "kind": "login",
+          "quote": "1. Open [skillshare.com](http://skillshare.com/) in your mobile browser and sign in."
+        },
+        {
+          "kind": "otherStore",
+          "quote": "If you subscribed through the **iOS App Store or Google Play**, you’ll cancel directly through that app store."
+        }
+      ]
+    },
+    {
+      "page": "slack",
+      "url": "https://slack.com/intl/en-gb/help/articles/48764458651795-Change-or-cancel-your-paid-Slack-subscription",
+      "words": 644,
+      "sha256": "6c6108ed84a84ca1f637a4311943d0177b5693d1666797017e36282739a43804",
+      "expected": [
+        {
+          "kind": "confirm",
+          "quote": "6. Review the downgrade details, then click **Downgrade Slack**."
+        },
+        {
+          "kind": "dataLoss",
+          "quote": "When you switch to the free subscription, you’ll lose access to the paid features available on your subscription and [message, file and app limits](https://slack.com/help/articles/115002422943-Usage-limits-for-free-workspaces) will be applied."
+        },
+        {
+          "kind": "noRefund",
+          "quote": "**Note:** Credits have no currency or exchange value, are non-transferable and non-refundable and will expire following the termination of your paid Slack subscription."
+        }
+      ]
+    },
+    {
+      "page": "tidal",
+      "url": "https://support.tidal.com/hc/en-us/articles/201314601-Cancel-Tidal-Subscription-or-Trial",
+      "words": 235,
+      "sha256": "f4787b5079e853ecef6970a6d56069a755293fc376da4e239897cec345432a20",
+      "expected": [
+        {
+          "kind": "confirm",
+          "quote": "- Click **Cancel Subscription** and confirm cancellation"
+        },
+        {
+          "kind": "login",
+          "quote": "- Log in with your log in name and password"
+        },
+        {
+          "kind": "otherStore",
+          "quote": "If you are paying for Tidal through a third-party, such as Apple or Google Play, you will need to cancel through them directly."
+        }
+      ]
+    },
+    {
+      "page": "tmobile",
+      "url": "https://t-mobile.com/support/account/cancel-service",
+      "words": 768,
+      "sha256": "1e49c8f013162fc9a25c954a2ee10dc0b5bc34233e27bd16ba23f1714c1545eb",
+      "expected": [
+        {
+          "kind": "dataLoss",
+          "quote": "- Voicemail messages and DIGITS call history are permanently deleted after cancellation and cannot be recovered."
+        },
+        {
+          "kind": "fee",
+          "quote": "- If the entire account is canceled, any remaining device balances become due on your final bill."
+        },
+        {
+          "kind": "noRefund",
+          "quote": "- You’re responsible for all charges and usage through the end of your current billing cycle in accordance with T-Mobile Terms & Conditions."
+        },
+        {
+          "kind": "offer",
+          "quote": "Before you cancel, [give us a call](https://www.t-mobile.com/contact-us?INTNAV=tNav:ContactUs) \\- we'd love the opportunity to review your account and see what options we can offer to keep you with T-Mobile."
+        },
+        {
+          "kind": "phone",
+          "quote": "Before you cancel, [give us a call](https://www.t-mobile.com/contact-us?INTNAV=tNav:ContactUs) \\- we'd love the opportunity to review your account and see what options we can offer to keep you with T-Mobile."
+        }
+      ]
+    }
+  ]
+}
