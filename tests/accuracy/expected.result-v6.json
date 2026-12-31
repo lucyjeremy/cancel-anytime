@@ -1,0 +1,94 @@
+{
+  "rulesVersion": 6,
+  "pages": 14,
+  "rules": {
+    "right": 48,
+    "missed": 10,
+    "invented": 2,
+    "perfect": 4,
+    "cells": 196,
+    "correctCells": 184,
+    "mistakes": [
+      {
+        "page": "audible",
+        "kind": "login",
+        "what": "missed",
+        "quote": "**Note**: If you don't see the cancel option, verify that you're signed into the account with the active membership."
+      },
+      {
+        "page": "canva",
+        "kind": "noRefund",
+        "what": "missed",
+        "quote": "In most cases, Canva subscriptions aren’t refundable, as outlined in our Terms of Use ."
+      },
+      {
+        "page": "duolingo",
+        "kind": "chat",
+        "what": "missed",
+        "quote": "- For Android phones/devices: Submit a “ [support request](https://www.duolingo.com/help/support-request)”"
+      },
+      {
+        "page": "economist",
+        "kind": "chat",
+        "what": "missed",
+        "quote": "If your organisation purchased a Team subscription through _The Economist_ Pro website, please [contact](https://www.economist.com/pro) _The Economist_ Pro support team for assistance."
+      },
+      {
+        "page": "nordvpn",
+        "kind": "confirm",
+        "what": "missed",
+        "quote": "4. Select **cancel auto-renewal:**"
+      },
+      {
+        "page": "paramount",
+        "kind": "chat",
+        "what": "missed",
+        "quote": "If you wish to cancel your subscription and cannot log into your account, please visit our [Help Center homepage](https://help.paramountplus.com/s/) and click the blue chat bubble at the bottom of the screen and type \"Agent\"."
+      },
+      {
+        "page": "siriusxm",
+        "kind": "confirm",
+        "what": "missed",
+        "quote": "- v. On the Review your order page, select Agree & Submit."
+      },
+      {
+        "page": "siriusxm",
+        "kind": "phone",
+        "what": "invented",
+        "quote": "Call 866-635-8641"
+      },
+      {
+        "page": "siriusxm",
+        "kind": "offer",
+        "what": "invented",
+        "quote": "If you downgrade, your new subscription plan starts at the end of your current billing cycle."
+      },
+      {
+        "page": "virginmedia",
+        "kind": "dataLoss",
+        "what": "missed",
+        "quote": "If you keep other Virgin Media services, any discounts, offers or benefits linked to the cancelled service may no longer apply."
+      },
+      {
+        "page": "washingtonpost",
+        "kind": "login",
+        "what": "missed",
+        "quote": "You may cancel your Washington Post home delivery, same day mail, or WP Weekly subscription at any time, by going into your [My Post](https://www.washingtonpost.com/my-post/account/subscription)account, click on 'Manage subscription', then click the \"Cancel my subscription\" link."
+      },
+      {
+        "page": "xfinity",
+        "kind": "offer",
+        "what": "missed",
+        "quote": "Learn how to [put your services on a temporary hold](https://comcastseasonal.com/)"
+      }
+    ]
+  },
+  "keywordSearch": {
+    "right": 47,
+    "missed": 11,
+    "invented": 11,
+    "perfect": 3,
+    "cells": 196,
+    "correctCells": 174
+  }
+}
