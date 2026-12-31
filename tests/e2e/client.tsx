@@ -1,13 +1,13 @@
 /** Stand-in for `convex/react`: same hooks, polling tests/e2e/server.ts. */
 import { useCallback, useEffect, useState, type ReactNode } from "react";
-import { ConvexError } from "convex/values";
+import { convexToJson, ConvexError, jsonToConvex } from "convex/values";
 import { getFunctionName } from "convex/server";
 
 async function call(type: string, ref: any, args: any) {
-  const res = await fetch("http://127.0.0.1:4310", { method: "POST", body: JSON.stringify({ type, name: getFunctionName(ref), args }) });
+  const res = await fetch("http://127.0.0.1:4310", { method: "POST", body: JSON.stringify({ type, name: getFunctionName(ref), args: convexToJson(args) }) });
   const body = await res.json();
   if (body.error !== undefined) throw body.convex ? new ConvexError(body.error) : new Error(body.error);
-  return body.value;
+  return jsonToConvex(body.value);
 }
 export class ConvexReactClient { constructor(_url: string) {} }
 export const ConvexProvider = ({ children }: { children: ReactNode; client: unknown }) => <>{children}</>;

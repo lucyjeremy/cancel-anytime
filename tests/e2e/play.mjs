@@ -69,7 +69,11 @@ async function escape(page, shot) {
 }
 
 let failed = false;
-const browser = await playwright.chromium.launch(live && process.env.HTTPS_PROXY ? { proxy: { server: process.env.HTTPS_PROXY } } : {});
+const browser = await playwright.chromium.launch({
+  // A pretend microphone that beeps, so recording can be tested.
+  args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"],
+  ...(live && process.env.HTTPS_PROXY && { proxy: { server: process.env.HTTPS_PROXY } }),
+});
 try {
   if (!live) await Promise.all([up("http://127.0.0.1:4310"), up(base)]);
   const problems = [];
@@ -196,6 +200,26 @@ try {
       await snap(later, "desk-while-out");
       await later.getByRole("button", { name: "Fine, keep it" }).click();
       await later.locator(".away").waitFor({ state: "detached" });
+    },
+    async "talking to Greg out loud"() {
+      if (live) return; // needs a voice; see docs/voice.md
+      const page = await open({ permissions: ["microphone"] });
+      await page.goto(base);
+      await page.getByRole("button", { name: "Start with your voice" }).click();
+      const talk = async () => {
+        await solve(page); // the queue
+        await page.locator(".talk").hover();
+        await page.waitForTimeout(300);
+        await page.mouse.down();
+        await page.getByText("Listening. Let go to send").waitFor();
+        await page.waitForTimeout(1100);
+        await page.mouse.up();
+      };
+      await talk();
+      await page.getByText("Greg heard “yes”. That renews your plan.").waitFor();
+      await snap(page, "desk-said-yes");
+      await talk();
+      await page.getByText("Step 3 of").waitFor();
     },
     async "keyboard only"() {
       const page = await open();

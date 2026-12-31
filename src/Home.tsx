@@ -1,9 +1,10 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import * as Sentry from "@sentry/react";
 import type { FunctionReturnType } from "convex/server";
 import { useAction, useMutation, useQuery } from "convex/react";
 import { api } from "../convex/_generated/api";
 import { lastRun, settle, useAccount } from "./account";
+import { Badge } from "./Greg";
 import { openMic } from "./mic";
 import { Failure, Link, Sheet } from "./parts";
 import { dollars, gateName, go, message, playerKey, seconds, useNow, useOffset } from "./util";
@@ -34,7 +35,10 @@ export function Home() {
     <main className="desk home">
       <WhileYouWereOut />
       <Sheet copies className="hero">
-        <h1 className="wordmark">Cancel<br />Anytime</h1>
+        <div className="top">
+          <h1 className="wordmark">Cancel<br />Anytime</h1>
+          <Doorman />
+        </div>
         <p className="lead">
           Joining takes one click. You have 60 seconds to get out. If you don't, the server charges you
           $49.99, even if you close the tab.
@@ -73,6 +77,30 @@ export function Home() {
         <Ledger />
       </div>
     </main>
+  );
+}
+
+const DOORMAN = ["Going somewhere?", "You just got here.", "Was it something I said?", "Stay for the tote bag.", "Nobody has ever left."];
+
+/** Greg minds the door. */
+function Doorman() {
+  const [line, setLine] = useState(0);
+  useEffect(() => {
+    const id = setInterval(() => setLine((n) => n + 1), 4500);
+    return () => clearInterval(id);
+  }, []);
+  const text = DOORMAN[line % DOORMAN.length];
+  const [talking, setTalking] = useState(false);
+  useEffect(() => {
+    setTalking(true);
+    const id = setTimeout(() => setTalking(false), 900);
+    return () => clearTimeout(id);
+  }, [text]);
+  return (
+    <div className="doorman" aria-hidden="true">
+      <p className="says" key={text}>{text}</p>
+      <Badge mood={line % 5 === 2 ? "hurt" : line % 5 === 3 ? "thrilled" : "hopeful"} talking={talking} />
+    </div>
   );
 }
 

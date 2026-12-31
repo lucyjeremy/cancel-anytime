@@ -36,7 +36,7 @@ export function RacePage({ code }: { code: string }) {
     (x.status === "escaped" ? x.ms! - y.ms! : y.step - x.step));
 
   const board = (
-    <Sheet tone="canary">
+    <Sheet tone="canary" className={race.startAt && !over ? "board live" : "board"}>
       <h2>{!race.startAt ? "In the waiting room" : over ? "Final order" : "The race"}</h2>
       <ol className="racers">
         {ranked.map((r, i) => (

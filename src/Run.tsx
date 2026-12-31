@@ -39,7 +39,7 @@ export function Play({ run, view, after }: { run: Id<"runs">; view: View; after?
 
   const left = Math.min(60_000, Math.max(0, view.deadline - now));
   const count = Math.ceil(left / 1000);
-  const started = offset !== null && view.startAt <= now;
+  const started = offset !== null && view.startAt + 200 <= now;
   useEffect(() => {
     if (running && started && count <= 10) sound.tick(count <= 5);
   }, [running, started, count]);
@@ -59,7 +59,8 @@ export function Play({ run, view, after }: { run: Id<"runs">; view: View; after?
 
   if (!running) return <Ending run={run} view={view} after={after} />;
 
-  const wait = view.startAt - now;
+  // Clocks agree to within a network hop. Open the form a touch late, never early.
+  const wait = view.startAt + 200 - now;
   if (offset !== null && wait > 0 && !view.race) return <Welcome view={view} />;
   // Until the clocks agree, don't show a step that may not have started.
   if (offset === null || wait > 0) {
