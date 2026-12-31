@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { api } from "../convex/_generated/api";
+import { api, internal } from "../convex/_generated/api";
 import type { Id } from "../convex/_generated/dataModel";
+import { FEATURED } from "../convex/lib/featured";
 import { cleanUrl } from "../convex/levels";
 import { backend } from "./setup";
 
@@ -86,23 +87,68 @@ describe("a run", () => {
   });
 });
 
-describe("a race", () => {
-  test("same gates for everyone, own run only, no head starts", async () => {
+describe("the ledger", () => {
+  test("counts who is inside, and never repeats a name a visitor typed", async () => {
     const t = backend();
-    const code = await t.mutation(api.races.open, { level: "flexhaus", key: "a" });
-    await t.mutation(api.races.join, { code, key: "b" });
-    await t.mutation(api.races.join, { code, key: "b" });
-    await expect(t.mutation(api.races.go, { code, key: "b" })).rejects.toThrow("Only the host");
-    await t.mutation(api.races.go, { code, key: "a" });
-    const a = (await t.query(api.races.get, { code, key: "a" }))!;
-    const b = (await t.query(api.races.get, { code, key: "b" }))!;
-    const watcher = (await t.query(api.races.get, { code, key: "z" }))!;
-    expect(a.racers).toHaveLength(2);
-    expect(watcher.run).toBeNull();
-    expect(JSON.stringify(a)).not.toContain(b.run!);
+    const level = await t.mutation(api.levels.fromText, { name: "RUDE WORDS", text: "To cancel, call us." });
+    const run = await t.mutation(api.runs.start, { level });
+    expect((await t.query(api.office.ledger, {})).inside).toBe(1);
+    while ((await solve(t, run)) !== "escaped");
+    const ledger = await t.query(api.office.ledger, {});
+    expect(ledger).toMatchObject({ inside: 0, started: 1, charged: 0, gates: [] });
+    expect(ledger.recent[0].level).toBe("a homemade level");
+    expect(JSON.stringify(ledger)).not.toContain("RUDE");
+  });
+
+  test("clearing scores empties it", async () => {
+    const t = backend();
+    await t.mutation(api.runs.start, { level: "flexhaus" });
+    await settle(t);
+    expect(await t.mutation(internal.office.clearScores, {})).toBe("done");
+    expect(await t.query(api.office.ledger, {})).toMatchObject({ inside: 0, started: 0, recent: [] });
+  });
+});
+
+describe("limits", () => {
+  test("one address can't use up everyone's starts", async () => {
+    const t = backend();
+    const from = (ip: string) => t.withRequestMetadata({ ip });
+    for (let i = 0; i < 40; i++) await from("1.1.1.1").mutation(api.runs.start, { level: "flexhaus" });
+    await expect(from("1.1.1.1").mutation(api.runs.start, { level: "flexhaus" })).rejects.toThrow("swamped");
+    await from("2.2.2.2").mutation(api.runs.start, { level: "flexhaus" });
+    await settle(t);
+  });
+
+  test("oversized keys and links are refused", async () => {
+    const t = backend();
+    await expect(t.mutation(api.races.open, { level: "flexhaus", key: "x".repeat(65) })).rejects.toThrow("Reload");
+    expect(() => cleanUrl("https://a.com/" + "x".repeat(2000))).toThrow();
+  });
+});
+
+describe("a race", () => {
+  test("same gates for everyone, own run only, no head starts, then a rematch", async () => {
+    const t = backend();
+    const code = await t.mutation(api.races.open, { level: "flexhaus", key: "key-a" });
+    await t.mutation(api.races.join, { code, key: "key-b" });
+    await t.mutation(api.races.join, { code, key: "key-b" });
+    await expect(t.mutation(api.races.go, { code, key: "key-b" })).rejects.toThrow("Only the host");
+    await t.mutation(api.races.go, { code, key: "key-a" });
+    const a = (await t.query(api.races.mine, { code, key: "key-a" }))!;
+    const b = (await t.query(api.races.mine, { code, key: "key-b" }))!;
+    expect(await t.query(api.races.mine, { code, key: "watcher" })).toBeNull();
+    const board = (await t.query(api.races.board, { code }))!;
+    expect(board.racers).toHaveLength(2);
+    for (const secret of [a.run!, b.run!, "key-a", "key-b"]) expect(JSON.stringify(board)).not.toContain(secret);
     const [ra, rb] = await t.run(async (ctx) => [await ctx.db.get(a.run!), await ctx.db.get(b.run!)]);
     expect(ra!.gates).toEqual(rb!.gates);
     expect(await t.mutation(api.runs.answer, { run: a.run!, step: 0, answer: ra!.gates[0].answer })).toBe("ignored");
+
+    await t.mutation(api.races.go, { code, key: "key-a" }); // still running: nothing changes
+    expect((await t.query(api.races.mine, { code, key: "key-a" }))!.run).toBe(a.run);
+    await settle(t);
+    await t.mutation(api.races.go, { code, key: "key-a" });
+    expect((await t.query(api.races.mine, { code, key: "key-a" }))!.run).not.toBe(a.run);
     await settle(t);
   });
 });
@@ -126,6 +172,15 @@ describe("making a level", () => {
     expect(fetch).toHaveBeenCalledTimes(1);
     expect(JSON.parse(fetch.mock.calls[0][1].body as string).url).toBe("https://help.example.com/cancel");
     expect(await t.query(api.levels.get, { slug })).toMatchObject({ name: "example.com", source: "url" });
+  });
+
+  test("shows hand-picked pages once they are read, and only those", async () => {
+    const t = backend();
+    vi.stubGlobal("fetch", async () => Response.json({ data: { markdown: "To cancel, call us on Tuesday." } }));
+    await t.action(api.levels.fromUrl, { url: "https://example.com/cancel" });
+    expect(await t.query(api.levels.featured, {})).toEqual([]);
+    await t.action(api.levels.fromUrl, { url: FEATURED[0].url });
+    expect(await t.query(api.levels.featured, {})).toMatchObject([{ hoops: 1, quote: "To cancel, call us on Tuesday." }]);
   });
 
   test("works without a key, and says to paste once the daily cap is hit", async () => {

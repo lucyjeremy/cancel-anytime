@@ -10,7 +10,18 @@ import { App } from "./App";
 import { Sheet } from "./parts";
 
 const dsn = import.meta.env.VITE_SENTRY_DSN;
-if (dsn) Sentry.init({ dsn, tracesSampleRate: 0.2, integrations: [Sentry.browserTracingIntegration()] });
+if (dsn) {
+  Sentry.init({
+    dsn,
+    tracesSampleRate: 1,
+    integrations: [
+      Sentry.browserTracingIntegration({
+        // Group /run/abc and /run/xyz, and keep run ids out of the reports.
+        beforeStartSpan: (span) => ({ ...span, name: location.pathname.replace(/^\/(run|race|s)\/.+/, "/$1/:id") }),
+      }),
+    ],
+  });
+}
 
 const convex = new ConvexReactClient(import.meta.env.VITE_CONVEX_URL ?? "http://127.0.0.1:3210");
 

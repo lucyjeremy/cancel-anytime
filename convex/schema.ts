@@ -23,6 +23,8 @@ export default defineSchema({
     url: v.optional(v.string()),
     hoops: v.array(hoop),
     readAt: v.number(),
+    /** RULES_VERSION when it was read. */
+    rules: v.optional(v.number()),
   })
     .index("by_slug", ["slug"])
     .index("by_url", ["url", "readAt"]),
@@ -47,10 +49,12 @@ export default defineSchema({
   })
     .index("by_status_and_startAt", ["status", "startAt"])
     .index("by_endedAt", ["endedAt"])
-    .index("by_level_status_ms", ["level", "status", "ms"])
-    .index("by_race", ["race"]),
+    .index("by_level_status_ms", ["level", "status", "ms"]),
 
-  /** Sharded counters: how often each gate is met, fluffed, and fatal. */
+  /**
+   * Sharded counters. "in" counts runs started, "out" counts runs finished and
+   * how many were charged (trapped), and the rest count trouble at each gate.
+   */
   tallies: defineTable({
     key: v.string(),
     shard: v.number(),

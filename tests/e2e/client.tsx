@@ -28,6 +28,7 @@ export function useQuery(ref: any, args: any) {
   }, [key]);
   return state?.key === key ? JSON.parse(state.json) : undefined;
 }
+export const useConvexConnectionState = () => ({ timeOfOldestInflightRequest: null });
 const useCall = (type: string) => (ref: any) => {
   const name = getFunctionName(ref);
   return useCallback((args: any) => call(type, ref, args ?? {}), [name]);

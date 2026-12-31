@@ -3,8 +3,8 @@
 You have 60 seconds to cancel a subscription. If you don't, the server charges you $49.99, even if you
 close the tab.
 
-The money is pretend and the companies are made up. The tactics are real: hidden links, phone queues,
-retention offers, double negatives, guilt trips.
+The money is pretend and the three house companies are made up. The tactics are real: hidden links, phone
+queues, retention offers, double negatives, guilt trips.
 
 ![Home page](docs/home.png)
 
@@ -13,9 +13,9 @@ retention offers, double negatives, guilt trips.
 ## What you can do
 
 - **Play in one click.** No account. Pick a company and get out.
-- **Race up to 7 friends.** Everyone gets the same steps with the same traps, live.
-- **Bring a real cancellation page.** Give it a link or paste the text. It finds each hoop, quotes the
-  sentence it came from, and turns the page into a level.
+- **Race up to 7 friends.** Everyone gets the same steps with the same traps, live. Two tabs work too.
+- **Bring a real cancellation page.** Give it a link or paste the text. It looks for 14 kinds of hoop, quotes
+  the sentence behind each one, and builds a level from them. Steps it adds itself say so.
 - **Read the ledger.** Who is inside now, who got charged, and which step beats people most.
 
 ## How it works
@@ -23,19 +23,22 @@ retention offers, double negatives, guilt trips.
 **The charge is a scheduled function.** Starting a run books a Convex mutation for 60 seconds later
 (`createRun` in `convex/runs.ts`). Escaping cancels it. Nothing in the browser can.
 
-**The server judges every step.** Answers stay in the database and never reach the client. The phone queue
-is timed by the server, so a script can't claim it held on. A wrong answer sends you back a step with
+**The server judges every step.** The browser is never told which option is right. The phone queue is timed by
+the server, so a script can't claim it held on. A wrong answer sends you back a step with
 reshuffled options.
 
 **No AI reads the policy.** `convex/lib/policy.ts` is a list of named rules. Each one keeps the sentence that
-triggered it and has exceptions, so "there is no cancellation fee" doesn't count as a fee. Rules can miss
-things, and the level page says so.
+triggered it and has exceptions, so "there is no cancellation fee" doesn't count as a fee. The tests include
+sentences real pages got wrong at first. Rules can still miss things, and the level page says so.
+
+**The home page can't be vandalised.** Names that visitors type stay on their own levels. The real pages it
+features are picked by hand in `convex/lib/featured.ts`.
 
 | Used | For |
 | --- | --- |
 | Convex | Runs, scheduled charges, live races, the ledger, rate limits, hosting |
 | Firecrawl | Reading a cancellation page into text (`convex/levels.ts`) |
-| Sentry | Browser errors and performance, on when a DSN is set (`src/main.tsx`) |
+| Sentry | Browser errors, page reads that fail, and how long each answer takes, on when a DSN is set (`src/main.tsx`, `src/Run.tsx`) |
 
 ## Run it
 

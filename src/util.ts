@@ -5,8 +5,8 @@ import * as Sentry from "@sentry/react";
 import { api } from "../convex/_generated/api";
 
 const listeners = new Set<() => void>();
-export function go(path: string) {
-  history.pushState(null, "", path);
+export function go(path: string, replace = false) {
+  history[replace ? "replaceState" : "pushState"](null, "", path);
   scrollTo(0, 0);
   listeners.forEach((l) => l());
 }
@@ -56,12 +56,13 @@ export function useNow(offset: number | null, running: boolean) {
   return now + (offset ?? 0);
 }
 
+/** One seat per tab, so opening the link in a second tab is a second racer. */
 export function playerKey() {
   try {
-    const saved = localStorage.getItem("racer");
+    const saved = sessionStorage.getItem("racer");
     if (saved) return saved;
     const key = crypto.randomUUID();
-    localStorage.setItem("racer", key);
+    sessionStorage.setItem("racer", key);
     return key;
   } catch {
     return (memoryKey ??= crypto.randomUUID());
@@ -72,7 +73,6 @@ let memoryKey: string | undefined;
 export function message(error: unknown) {
   if (error instanceof ConvexError) {
     if (typeof error.data === "string") return error.data;
-    if (error.data?.kind === "RateLimited") return "The office is swamped. Try again in a minute.";
   }
   Sentry.captureException(error);
   return "That didn't go through. Try again.";

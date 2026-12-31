@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { useMutation, useQuery } from "convex/react";
+import { useConvexConnectionState, useMutation, useQuery } from "convex/react";
+import * as Sentry from "@sentry/react";
 import type { FunctionReturnType } from "convex/server";
 import { api } from "../convex/_generated/api";
 import type { Id } from "../convex/_generated/dataModel";
@@ -21,15 +22,10 @@ export function Play({ run, view, after }: { run: Id<"runs">; view: View; after?
   const send = useMutation(api.runs.answer);
   const offset = useOffset();
   const now = useNow(offset, view.status === "running");
-  const [stamp, setStamp] = useState("");
+  const waitingSince = useConvexConnectionState().timeOfOldestInflightRequest;
+  const [back, setBack] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-
-  useEffect(() => {
-    if (!stamp) return;
-    const id = setTimeout(() => setStamp(""), 900);
-    return () => clearTimeout(id);
-  }, [stamp]);
 
   if (view.status !== "running") return <Ending view={view} after={after} />;
 
@@ -44,8 +40,12 @@ export function Play({ run, view, after }: { run: Id<"runs">; view: View; after?
     setBusy(true);
     setError("");
     try {
-      const result = await send({ run, step: view.step, answer: value });
-      if (result === "back") setStamp("Welcome back!");
+      const result = await Sentry.startSpan({ name: `answer ${gate.kind}`, op: "game.answer" }, async (span) => {
+        const outcome = await send({ run, step: view.step, answer: value });
+        span.setAttribute("outcome", outcome);
+        return outcome;
+      });
+      if (result !== "ignored") setBack(result === "back");
     } catch (e) {
       setError(message(e));
     }
@@ -54,9 +54,14 @@ export function Play({ run, view, after }: { run: Id<"runs">; view: View; after?
 
   const left = Math.min(60_000, Math.max(0, view.deadline - now));
   const gate = view.gate!;
+  if (now - view.deadline > 1000) {
+    return <Sheet copies className="countdown"><p className="lead">Checking with billing…</p></Sheet>;
+  }
+  const quiet = waitingSince !== null && Date.now() - waitingSince.getTime() > 2500;
   return (
     <>
       <Timer left={left} />
+      <p role="status" className="quietline">{quiet && "The line's gone quiet. Reconnecting. The clock is still running."}</p>
       <Sheet copies className={`gate at-${gate.kind}`}>
         <div className="gatehead">
           <span>{view.levelName}</span>
@@ -65,10 +70,14 @@ export function Play({ run, view, after }: { run: Id<"runs">; view: View; after?
         <div className="progress" aria-hidden="true">
           {Array.from({ length: view.total }, (_, i) => <i key={i} className={i < view.step ? "done" : ""} />)}
         </div>
+        <div role="status" className="backnote">
+          {back && <p key={view.wrong}><b className="stamp small">Welcome back!</b> Wrong one. You're on step {view.step + 1} and the answers have moved.</p>}
+        </div>
         <GateBody key={`${view.step}-${view.wrong}`} gate={gate} run={run} holdAt={view.holdAt} now={now} busy={busy} answer={answer} />
-        {gate.quote && <p className="quote"><b>{gate.hoop}.</b> Their words: “{gate.quote}”</p>}
+        {gate.quote
+          ? <p className="quote"><b>{gate.hoop}.</b> Their words: “{gate.quote}”</p>
+          : <p className="quote"><b>House step.</b> We added this one.</p>}
         <Failure>{error}</Failure>
-        <div role="status">{stamp && <span className="stamp small">{stamp}</span>}</div>
       </Sheet>
       {after}
     </>
@@ -91,7 +100,10 @@ function GateBody({ gate, run, holdAt, now, busy, answer }: {
   const heading = useRef<HTMLHeadingElement>(null);
   const [text, setText] = useState("");
   // Move focus with the player so keyboards and screen readers keep up.
-  useEffect(() => heading.current?.focus({ preventScroll: true }), []);
+  useEffect(() => {
+    heading.current?.focus({ preventScroll: true });
+    scrollTo(0, 0);
+  }, []);
 
   return (
     <>
@@ -122,6 +134,8 @@ function GateBody({ gate, run, holdAt, now, busy, answer }: {
 function Hold({ run, need, holdAt, now, done }: { run: Id<"runs">; need: number; holdAt: number | null; now: number; done: () => void }) {
   const hold = useMutation(api.runs.hold);
   const down = useRef(false);
+  // For anyone who can't press and hold: one tap on, one tap off, same wait.
+  const [handsFree, setHandsFree] = useState(false);
   const tried = useRef(0);
   const set = (next: boolean) => {
     if (down.current === next) return;
@@ -138,7 +152,7 @@ function Hold({ run, need, holdAt, now, done }: { run: Id<"runs">; need: number;
     }
   }, [share, now, done]);
   useEffect(() => {
-    const up = () => set(false);
+    const up = () => handsFree || set(false);
     addEventListener("pointerup", up);
     addEventListener("pointercancel", up);
     addEventListener("blur", up);
@@ -146,32 +160,44 @@ function Hold({ run, need, holdAt, now, done }: { run: Id<"runs">; need: number;
   });
 
   return (
+    <div className="holdbox">
     <button
       className="hold"
       onPointerDown={() => set(true)}
       onKeyDown={(e) => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); set(true); } }}
-      onKeyUp={(e) => { if (e.key === " " || e.key === "Enter") set(false); }}
+      onKeyUp={(e) => { if (e.key === " " || e.key === "Enter") set(handsFree); }}
       onContextMenu={(e) => e.preventDefault()}
     >
       <i style={{ transform: `scaleX(${share})` }} />
-      <span>{share >= 1 ? "Connecting you…" : holdAt !== null ? "You are number 1 in the queue" : "Hold the line"}</span>
+      <span>{share >= 1 ? "Nearly there…" : holdAt !== null ? "You are number 1 in the queue" : "Press and hold"}</span>
     </button>
+    <button className="textlink" aria-pressed={handsFree} onClick={() => { setHandsFree(!handsFree); set(!handsFree); }}>
+      {handsFree ? "Holding for you. Tap to let go" : "Can't hold? Tap once instead"}
+    </button>
+    </div>
   );
 }
 
 function Ending({ view, after }: { view: View; after?: ReactNode }) {
   const start = useMutation(api.runs.start);
   const [error, setError] = useState("");
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    heading.current?.focus({ preventScroll: true });
+    scrollTo(0, 0);
+  }, []);
   const won = view.status === "escaped";
   const home = `${location.origin}/s/${view.level}`;
-  const boast = won
-    ? `I cancelled ${view.levelName} in ${seconds(view.ms!)}. ${home}`
-    : `${view.levelName} charged me $49.99. I got stuck at step ${view.step + 1} of ${view.total}. ${home}`;
+  const boast = `I had 60 seconds to cancel ${view.levelName} in Cancel Anytime, a game. ${
+    won
+      ? `I got out in ${seconds(view.ms!)}.`
+      : `I got stuck at step ${view.step + 1} of ${view.total} and was charged $49.99 in pretend money.`
+  } ${home}`;
   return (
     <>
       <Sheet tone={won ? "white" : "pink"} copies={won} className="ending">
-        <div role="status"><span className={`stamp ${won ? "ok" : ""}`}>{won ? "Cancelled" : "Charged $49.99"}</span></div>
-        <h1 className="title">{won ? `You left ${view.levelName}` : "Thank you for staying"}</h1>
+        <div aria-hidden="true"><span className={`stamp ${won ? "ok" : ""}`}>{won ? "Cancelled" : "Charged $49.99"}</span></div>
+        <h1 className="title" ref={heading} tabIndex={-1}><span className="sr">{won ? "Cancelled." : "Charged $49.99."} </span>{won ? `You left ${view.levelName}` : "Thank you for staying"}</h1>
         <p className="lead">
           {won
             ? <>It took {seconds(view.ms!)}. {view.wrong === 0 ? "You didn't put a foot wrong." : `They pulled you back ${view.wrong} ${view.wrong === 1 ? "time" : "times"}.`}</>
@@ -185,7 +211,7 @@ function Ending({ view, after }: { view: View; after?: ReactNode }) {
         </dl>
         <div className="row">
           {!after && (
-            <button className="btn solid big" onClick={() => start({ level: view.level }).then((id) => go(`/run/${id}`), (e) => setError(message(e)))}>
+            <button className="btn solid big" onClick={() => start({ level: view.level }).then((id) => go(`/run/${id}`, true), (e) => setError(message(e)))}>
               {won ? "Go again" : "Try to cancel again"}
             </button>
           )}
@@ -193,6 +219,7 @@ function Ending({ view, after }: { view: View; after?: ReactNode }) {
           <Link to={`/s/${view.level}`}>See their policy</Link>
           <Link to="/">Front desk</Link>
         </div>
+        <p className="muted small">This was a game. No real subscription was cancelled and nobody was charged.</p>
         <Failure>{error}</Failure>
       </Sheet>
       {after}

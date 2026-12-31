@@ -1,4 +1,4 @@
-import { HOOPS, type Hoop } from "./policy";
+import { HOOPS, type Hoop, type HoopKind } from "./policy";
 import { rng } from "./rng";
 
 export type GateKind =
@@ -48,7 +48,7 @@ export function planGates(hoops: Hoop[]): Spec[] {
   const ordered = ORDER.flatMap((k) => byKind.get(k) ?? []);
   while (ordered.length > MAX_GATES) {
     const spare = ordered.findIndex((s) => !s.quote && s.kind !== "shame");
-    ordered.splice(spare >= 0 ? spare : 0, 1);
+    ordered.splice(spare >= 0 ? spare : ordered.findIndex((s) => s.kind === "negative"), 1);
   }
   return ordered;
 }
@@ -63,14 +63,16 @@ export function buildGate(spec: Spec, name: string, seed: number): Gate {
     return { options, answer: `o${list.findIndex((d) => d.right)}` };
   };
   const base = { kind: spec.kind, quote: spec.quote, hoop: spec.hoop };
+  /** Several hoops share a mechanic. The words follow the hoop that is quoted. */
+  const about = (kind: HoopKind) => spec.hoop === HOOPS[kind].label;
 
   switch (spec.kind) {
     case "maze": {
       const right = r.pick(["End membership", "Leave " + name, "Stop my plan"]);
       return {
         ...base,
-        title: "Manage your membership",
-        body: "Everything you need is right here.",
+        title: about("otherStore") ? "You'll need the other website" : "Manage your membership",
+        body: about("otherStore") ? "They can end this. It's on here somewhere." : "Everything you need is right here.",
         ...choose([
           { label: right, right: true },
           ...r.shuffle([
@@ -98,6 +100,19 @@ export function buildGate(spec: Spec, name: string, seed: number): Gate {
       };
     }
     case "offer": {
+      if (about("fee")) {
+        return {
+          ...base,
+          title: "Leaving early costs extra",
+          body: "Stay, and we'll forget we mentioned it.",
+          ...choose([
+            { label: "Stay and skip the fee", loud: true },
+            { label: "Ask me again next month", loud: true },
+            { label: "Keep cancelling", right: true },
+            { label: "Keep my plan" },
+          ]),
+        };
+      }
       const n = r.pick([2, 3, 6]);
       return {
         ...base,
@@ -107,7 +122,7 @@ export function buildGate(spec: Spec, name: string, seed: number): Gate {
           { label: `Claim ${n} months`, loud: true },
           { label: "Remind me at checkout", loud: true },
           { label: "Decline offer and keep cancelling", right: true },
-          { label: "Decline to cancel" },
+          { label: "Decline to leave" },
         ]),
       };
     }
@@ -123,7 +138,9 @@ export function buildGate(spec: Spec, name: string, seed: number): Gate {
       return {
         ...base,
         title: question,
-        body: "Choose carefully. Our agent has gone to lunch.",
+        body: about("noRefund")
+          ? "Choose carefully. We keep the money either way."
+          : "Choose carefully. Our agent has gone to lunch.",
         ...choose([
           { label: yes ? "Yes. I am leaving" : "No. I am leaving", right: true },
           { label: yes ? "No. I am leaving my plan on" : "Yes. I am leaving it to you", loud: true },
@@ -151,8 +168,10 @@ export function buildGate(spec: Spec, name: string, seed: number): Gate {
     case "hold":
       return {
         ...base,
-        title: "Your call is important to us",
-        body: "Press and hold to stay on the line. Let go and you lose your place.",
+        title: about("inPerson") ? "Take a number" : "Your call is important to us",
+        body: about("inPerson")
+          ? "Press and hold to keep your place at the front desk. Let go and you're at the back."
+          : "Press and hold to stay on the line. Let go and you lose your place.",
         holdMs: HOLD_MS,
         answer: "held",
       };
@@ -171,8 +190,8 @@ export function buildGate(spec: Spec, name: string, seed: number): Gate {
       const open = r.int(9);
       return {
         ...base,
-        title: "Pick your cancellation day",
-        body: "We process requests on one day a month.",
+        title: about("minimumTerm") ? "Find the day your term ends" : "Pick your cancellation day",
+        body: about("minimumTerm") ? "A day early doesn't count. Nor does a day late." : "We process requests on one day a month.",
         ...choose(
           Array.from({ length: 9 }, (_, i) => ({
             label: `${start + i} ${i === open ? "Open" : r.pick(["Closed", "Full", "Holiday", "Opens soon"])}`,

@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import * as Sentry from "@sentry/react";
 import { useAction, useMutation, useQuery } from "convex/react";
 import { api } from "../convex/_generated/api";
 import { Failure, Link, Sheet } from "./parts";
@@ -47,25 +48,47 @@ export function Home() {
           <Link to={`/s/${choice}`}>Read the policy or race a friend</Link>
         </div>
         <Failure>{error}</Failure>
-        <p className="muted small">Pretend money and made-up companies. The tactics are real.</p>
+        <p className="muted small">Pretend money. These three companies are made up. The tactics are real.</p>
       </Sheet>
-      <Ledger />
       <FileYourOwn />
+      <div className="side">
+        <RealPages />
+        <Ledger />
+      </div>
     </main>
+  );
+}
+
+function RealPages() {
+  const pages = useQuery(api.levels.featured, {});
+  if (!pages?.length) return null;
+  return (
+    <Sheet className="real">
+      <h2>Real ones, playable</h2>
+      <p>Levels built from these companies' own cancellation pages, in their own words.</p>
+      <ul>
+        {pages.map((page) => (
+          <li key={page.slug}>
+            <Link to={`/s/${page.slug}`}>{page.name}</Link> {page.hoops} {page.hoops === 1 ? "hoop" : "hoops"}
+            <q>{page.quote}</q>
+          </li>
+        ))}
+      </ul>
+    </Sheet>
   );
 }
 
 function Ledger() {
   const ledger = useQuery(api.office.ledger, {});
   if (!ledger) return <Sheet tone="canary" className="ledger"><p className="waiting">Opening the ledger…</p></Sheet>;
-  const worst = Math.max(1, ...ledger.gates.map((g) => g.wrong + g.trapped));
+  const worst = Math.max(1, ...ledger.gates.map((g) => g.stuck));
   return (
     <Sheet tone="canary" className="ledger">
       <h2>The ledger</h2>
       <p className="figure">{dollars(ledger.chargedCents)}</p>
       <p>
         charged to {ledger.charged} of {ledger.started} {ledger.started === 1 ? "person" : "people"} who tried to leave.{" "}
-        <b>{ledger.inside === 0 ? "Nobody is" : ledger.inside === 1 ? "1 person is" : `${ledger.inside}${ledger.inside === 200 ? "+" : ""} people are`} inside right now.</b>
+        <b>{ledger.inside === 0 ? "Nobody is" : ledger.inside === 1 ? "1 person is" : `${ledger.inside} people are`} inside right now.</b>
       </p>
       {ledger.gates.length > 0 && (
         <>
@@ -74,15 +97,15 @@ function Ledger() {
             {ledger.gates.slice(0, 6).map((g) => (
               <li key={g.kind}>
                 <span>{GATE_NAMES[g.kind]}</span>
-                <span className="track"><i style={{ width: `${((g.wrong + g.trapped) / worst) * 100}%` }} /></span>
-                <span className="num">{g.wrong + g.trapped}</span>
+                <span className="track"><i style={{ width: `${(g.stuck / worst) * 100}%` }} /></span>
+                <span className="num">{g.stuck}</span>
               </li>
             ))}
           </ul>
         </>
       )}
       <h3>Latest departures</h3>
-      {ledger.recent.length === 0 ? <p>Nobody has tried yet. You'd be first.</p> : (
+      {ledger.recent.length === 0 ? <p>Nobody has got out yet, or been charged. You could be first.</p> : (
         <ul className="recent">
           {ledger.recent.map((r) => (
             <li key={r.id}>
@@ -115,8 +138,14 @@ function FileYourOwn() {
     try {
       go(`/s/${paste ? await fromText({ name, text }) : await fromUrl({ url })}`);
     } catch (err) {
-      setError(message(err));
+      const reason = message(err);
+      setError(reason);
       setBusy(false);
+      if (!paste) {
+        Sentry.captureMessage("cancellation page not read", { level: "warning", tags: { reason } });
+        // The page can't be read, but the player can still paste it.
+        if (/paste/i.test(reason)) setPaste(true);
+      }
     }
   }
 
@@ -124,8 +153,8 @@ function FileYourOwn() {
     <Sheet tone="pink" className="own">
       <h2>Trying to leave something real?</h2>
       <p>
-        Give us the page that explains how to cancel it. We find every hoop, quote the sentence it came
-        from, and turn the lot into a level.
+        Give us the page that explains how to cancel it. We look for 14 kinds of hoop, quote the sentence
+        behind each one, and build a level from them.
       </p>
       <form onSubmit={submit}>
         {paste ? (

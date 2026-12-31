@@ -9,6 +9,7 @@
  */
 
 import type * as levels from "../levels.js";
+import type * as lib_featured from "../lib/featured.js";
 import type * as lib_gates from "../lib/gates.js";
 import type * as lib_policy from "../lib/policy.js";
 import type * as lib_rng from "../lib/rng.js";
@@ -26,6 +27,7 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   levels: typeof levels;
+  "lib/featured": typeof lib_featured;
   "lib/gates": typeof lib_gates;
   "lib/policy": typeof lib_policy;
   "lib/rng": typeof lib_rng;

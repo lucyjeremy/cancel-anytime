@@ -21,46 +21,57 @@ export const HOOPS = {
   confirm: { label: "Extra confirmation", gate: "shame" },
 } as const;
 
+/** Goes up when the rules change, so pages read by older rules are read again. */
+export const RULES_VERSION = 4;
+
 export type HoopKind = keyof typeof HOOPS;
 export type Hoop = { kind: HoopKind; quote: string };
 
 type Rule = { kind: HoopKind; match: RegExp; unless?: RegExp };
 
+/** A "no" that reaches these words without crossing a comma, colon, "so", "unless" or "until". */
+const denied = (words: string) =>
+  String.raw`\b(?:no|without|never|not|cannot|\w+n't)\b(?:(?!\b(?:until|unless|so|but|then|must)\b)[^.,;:]){0,40}\b(?:${words})`;
+/** "Cancel online, by phone or in person" is a choice, not a hoop. */
+const CHOICE = String.raw`(?:\b(?:can|may) (?:also )?|^)cancel\b[^.]{0,30}\b(?:online|website|app)\b[^.]{0,40}\bor\b`;
+const any = (...parts: string[]) => new RegExp(parts.join("|"), "i");
+
 const RULES: Rule[] = [
   {
     kind: "phone",
-    match: /\b(call(ing)? (us|our|the|customer|member|support|\+?[\d(])|by (tele)?phone|over the phone|(tele)?phone (us|our|call)|speak (to|with) (a|an|our) (representative|specialist|advisor|adviser))\b|\bcall \+?[\d(]/i,
-    unless: /\b(no|without|don'?t|do not|never|not)\b[^.]{0,40}\b(call|phone|speak)/i,
+    match: /\b((call|ring)(ing)? (us|our|the|customer|member|support|to cancel)|by (tele)?phone|over the (tele)?phone|(tele)?phone (us|our)|(a|one) (tele)?phone call|speak (to|with) (a|an|our) (\w+ )?(representative|specialist|advis[eo]r|agent))\b|\bcall(ing)? \+?[\d(]/i,
+    unless: any(denied("call|phone|speak|ring"), CHOICE, String.raw`\bneed (?:any |some |more )?help\b`, String.raw`\bto (?:change|upgrade|add|join|buy|order|book)\b[^.]{0,60}\b(?:call|phone|ring)`),
   },
   {
     kind: "inPerson",
     match: /\b(in person|visit (your|the|a) (home |local )?(club|gym|branch|store|location|office)|at (your|the) (home|local) (club|gym|branch)|front desk)\b/i,
-    unless: /\b(no|without|don'?t|do not|never|not)\b[^.]{0,40}\b(visit|in person)/i,
+    unless: any(denied("visit|in person"), CHOICE),
   },
   {
     kind: "mail",
     match: /\b(certified (mail|letter)|registered (mail|post)|by (post|mail)\b|written (notice|request|letter|cancellation)|in writing|(send|mail|post) (us )?a (signed )?letter)/i,
-    unless: /\b(no|without|don'?t|do not|never|not)\b[^.]{0,40}\b(letter|writing|written|mail|post)\b/i,
+    unless: any(denied(String.raw`(?:letter|writing|written|mail|post)\b`), String.raw`\bwe(?:'ll| will)? (?:confirm|instruct|notify|tell|reply|respond|acknowledge|write|send)\b[^.]{0,40}\b(?:writing|written|post|mail)\b`),
   },
   {
     kind: "notice",
-    match: /\b(\d+|one|two|three|seven|ten|fourteen|thirty|sixty|ninety)[ -]?(calendar |business |full )?(hours?|days?|weeks?|months?)['’]?s?\b[^.]{0,40}\b(notice|before|prior|in advance|ahead)\b|\bnotice period\b/i,
-    unless: /\b(no|without( any)?) (notice|notice period)\b/i,
+    match: /\b(\d+|one|two|three|seven|ten|fourteen|thirty|sixty|ninety)( ?\(\w+\))?[ -]?(calendar |business |full )?(hours?|days?|weeks?|months?)['’]?s?\b[^.]{0,40}\b(notice|before|prior|in advance|ahead)\b|\bnotice period\b/i,
+    unless: /\b(no|without( any)?) (notice|notice period)\b(?! (pay|incur|will|are|is))|\bwe('ll| will) (remind|email|notify|tell|text|send|let you know)\b[^.,;]{0,30}\b(\d+|one|two|three|seven|ten|fourteen|thirty)\b/i,
   },
   {
     kind: "minimumTerm",
     match: /\b(minimum (term|commitment|period|membership)|(annual|yearly|\d+[ -]month) (commitment|contract)|commitment period|end of (your|the) (contract|commitment|minimum term))\b/i,
-    unless: /\b(no|without( a| any)?) (minimum|commitment|contract|annual)/i,
+    unless: /\b(no|without)( a| any)?( fixed| set| long[- ]term)? (minimum|commitment|contract|annual)/i,
   },
   {
     kind: "chat",
     match: /\b((live )?chat (with|to) (us|our|a|an)|contact (our |the )?(customer (service|support|care)|support( team)?|member services)|contact us|open a (support )?ticket)\b[^.]*/i,
-    unless: /\b(no|without|don'?t|do not|never)\b[^.]{0,40}\b(contact|chat|ticket)|\b(questions?|trouble|help|problems?)\b/i,
+    unless: any(denied("contact|chat|ticket"), String.raw`\b(?:questions?|trouble|help|problems?|change your mind|restore|rejoin|reactivate)\b`),
   },
   {
     kind: "login",
-    match: /\b(log|sign)(ged|ging|ing)?[ -]?in(to)?\b/i,
-    unless: /\b(no|without|don'?t|do not)\b[^.]{0,30}\b(log|sign)/i,
+    // Only as a step: "sign in and open…", not "you can still log in".
+    match: /(?:^|[,:]\s+|\b(?:must|need to|have to|first|then|please|once|after|when|by|be|you're|you are|and)\s+)(?:log|sign)(?:ged|ging|ed|ing)?[ -]?in(?:to)?\b/i,
+    unless: any(denied("log|sign"), String.raw`\b(?:help|trouble|problems?|see|view|check|download)\b[^.]{0,40}\b(?:log|sign)`),
   },
   {
     kind: "otherStore",
@@ -69,24 +80,24 @@ const RULES: Rule[] = [
   {
     kind: "survey",
     match: /\b((select|choose|pick|give|tell us|provide|enter|state)\b[^.]{0,30}\b(reason|why)|why (you|you'?re|you are) (leaving|cancell?ing)|(exit |short |brief )survey)\b/i,
-    unless: /\b(no|without( a)?|don'?t need|not required|optional)\b[^.]{0,30}\b(reason|survey|why)/i,
+    unless: any(denied("reason|survey|why"), String.raw`\bfor any reason\b|\boptional\b`),
   },
   {
     kind: "offer",
-    match: /\b((special|discounted|exclusive|retention|better) (offer|rate|price|deal)s?|(pause|freeze|downgrade)\b[^.]{0,40}\b(instead|membership|subscription|plan|account)|before you go|instead of cancell?ing)\b/i,
+    match: /\b((special|discounted|retention|better) (offer|rate|price|deal)s?|(pause|freeze|downgrade)\b[^.]{0,40}\b(instead|membership|subscription|plan|account)|before you go|instead of cancell?ing)\b/i,
   },
   {
     kind: "fee",
     match: /\b((early )?(cancell?ation|termination|exit|admin(istration)?|processing) (fee|charge)s?|(fee|charge) (of|for) [^.]{0,20}(cancel|terminat)|remaining balance)/i,
-    unless: /\b(no|without( an?| any)?|never|free of|zero|not charge[^.]{0,20})\b[^.]{0,25}\b(fee|charge)/i,
+    unless: /\b(no|without( paying| incurring)?|free of|zero)( an?| any)?( (early|termination|cancell?ation|exit|admin\w*|processing|hidden|extra|or|and))* (fee|charge)|\b(never|not|\w+n't)( be)? (charged?|pay|incur)\b[^.,;]{0,25}\b(fee|charge)|\bbalance\b[^.]{0,30}\b(paid back|refunded|returned)\b/i,
   },
   {
     kind: "noRefund",
-    match: /\b(non[- ]?refundable|no (partial |pro[- ]?rated )?refunds?|(not|won'?t|cannot|can'?t|do not|don'?t)\b[^.]{0,25}\brefund(s|ed|able)?)\b/i,
+    match: /\b(non[- ]?refundable|no (partial |pro[- ]?rated )?refunds?|(not|won'?t|cannot|can'?t|do not|don'?t)\b[^.,;]{0,25}\brefund(s|ed|able)?)\b/i,
   },
   {
     kind: "dataLoss",
-    match: /\b((lose|losing|forfeit|loss of)\b[^.]{0,30}\b(access|data|files?|history|credits?|points?|rewards?|content|benefits?)|(permanently |be )(deleted|erased|removed)|(credits?|points?|rewards?)\b[^.]{0,20}\bexpire)\b/i,
+    match: /\b((lose|losing|forfeit(s|ed)?|loss of)\b[^.]{0,30}\b(access|data|files?|history|credits?|points?|rewards?|content|benefits?)|(permanently |be |are |is )(deleted|erased|removed)|(credits?|points?|rewards?)\b[^.]{0,20}\b(expire|forfeited))\b/i,
     unless: /\b(not|won'?t|never)\b[^.]{0,10}\b(lose|be deleted|forfeit)/i,
   },
   {
@@ -96,46 +107,77 @@ const RULES: Rule[] = [
   },
 ];
 
-const CANCEL = /\b(cancel(s|led|ed|ling|ing|lation|ation)?|terminat(e|es|ing|ion)|unsubscribe|end (your|the|my) (membership|subscription|plan|contract)|quit)\b/i;
+const CANCEL = /\b(cancel\w*|terminat\w*|unsubscrib\w*|(end|close|stop|leave)(ing)? (your|the|my) (account|membership|subscription|plan|contract)|quit)\b/i;
+const MAX_QUOTE = 240;
 
-/** Strips markdown and splits into sentences short enough to quote. */
-export function sentences(text: string): string[] {
-  return text
+/** `under`: within ten lines of a heading about cancelling. `about`: mentions it itself. */
+type Line = { text: string; section: number; heading: boolean; under: boolean; about: boolean };
+
+/** Strips markdown and splits into sentences, noting which sit under a heading about cancelling. */
+export function lines(text: string): Line[] {
+  const out: Line[] = [];
+  let section = 0;
+  let room = 0;
+  const clean = text
     .replace(/```[\s\S]*?```/g, " ")
-    .replace(/!\[[^\]]*\]\([^)]*\)/g, " ")
-    .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
-    .replace(/<[^>]+>/g, " ")
-    .replace(/[*_`]+/g, "")
-    .replace(/[#>|]+/g, " ")
-    .split(/\n+|(?<=[.!?])\s+(?=["“'(A-Z0-9])/)
-    .map((s) => s.replace(/^\s*(?:[-+•]|\d+[.)])\s+/, "").replace(/\s+/g, " ").trim())
-    .filter((s) => s.length >= 12 && s.length <= 320);
+    .replace(/!\[[^\[\]]*\]\([^()]*\)/g, " ")
+    .replace(/\[([^\[\]]*)\]\((?:[^()]|\([^()]*\))*\)/g, "$1")
+    .replace(/<\/?[a-z][^<>]*>/gi, " ")
+    .replace(/&nbsp;/g, " ").replace(/&(#39|rsquo|apos);/g, "'").replace(/&amp;/g, "&")
+    .replace(/\\([^\w\s])/g, "$1");
+  for (const raw of clean.split(/\n+/)) {
+    const bare = raw.replace(/[*_`]+/g, "").replace(/[#>|]+/g, " ").replace(/\s+/g, " ").trim();
+    if (!bare) continue;
+    const heading = /^\s*(#{1,6}\s|\*\*[^*]+\*\*\s*$)/.test(raw) ||
+      (bare.length <= 60 && !/[.!:,;]$/.test(bare) && /^(how\b.*\bcancel|cancell?(ing|ation)\b)/i.test(bare));
+    if (heading) {
+      section++;
+      room = CANCEL.test(bare) ? 10 : 0;
+    }
+    const item = /^\s*(?:[-+*•]|\d+[.)])\s+/.test(raw);
+    for (const part of bare.replace(/^(?:[-+•]|\d+[.)])\s+/, "").split(/(?<=[.!?])(?<!\b[ap]\.m\.)\s+(?=["“'(A-Z0-9])/)) {
+      if (part.length < (item ? 5 : 12)) continue;
+      out.push({ text: part, section, heading, under: room-- > 0, about: CANCEL.test(part) });
+    }
+  }
+  return out;
+}
+
+/** Long legal sentences are cut to the part that set off the rule. */
+function clip(text: string, at: number): string {
+  if (text.length <= MAX_QUOTE) return text;
+  const from = Math.max(0, Math.min(at - 80, text.length - MAX_QUOTE));
+  const cut = text.slice(from, from + MAX_QUOTE);
+  return (from > 0 ? "…" + cut.replace(/^\S*\s/, "") : cut).replace(/\s\S*$/, "") + (from + MAX_QUOTE < text.length ? "…" : "");
 }
 
 export type Reading = { mentionsCancel: boolean; hoops: Hoop[]; read: number };
 
 export function readPolicy(text: string): Reading {
-  const lines = sentences(text.slice(0, 120_000));
-  const about = lines.map((line) => CANCEL.test(line));
+  const all = lines(text.slice(0, 120_000));
+  // Rules are written with straight quotes. The swap is one for one, so positions still line up.
+  const plain = all.map((l) => l.text.replace(/[\u2018\u2019\u02bc]/g, "'"));
   const hoops: Hoop[] = [];
+  /** A sentence about cancelling beats one near it, and either beats a bare heading. */
+  const weight = (i: number) => {
+    const beside = (j: number) => all[j]?.about && all[j].section === all[i].section;
+    if (all[i].heading) return all[i].about ? 1 : 0;
+    return all[i].about ? 3 : all[i].under || beside(i - 1) || beside(i + 1) ? 2 : 0;
+  };
   for (const rule of RULES) {
     let best = -1;
-    for (let i = 0; i < lines.length; i++) {
-      if (!rule.match.test(lines[i]) || rule.unless?.test(lines[i])) continue;
-      // A sentence that talks about cancelling beats one that only sits next to it.
-      if (about[i]) {
-        best = i;
-        break;
-      }
-      if (best < 0 && (about[i - 1] || about[i + 1])) best = i;
+    let score = 0;
+    for (let i = 0; i < all.length && score < 3; i++) {
+      if (!rule.match.test(plain[i]) || rule.unless?.test(plain[i])) continue;
+      if (weight(i) > score) [best, score] = [i, weight(i)];
     }
-    if (best >= 0) hoops.push({ kind: rule.kind, quote: lines[best] });
+    if (best >= 0) hoops.push({ kind: rule.kind, quote: clip(all[best].text, plain[best].search(rule.match)) });
   }
-  return { mentionsCancel: about.some(Boolean), hoops, read: lines.length };
+  return { mentionsCancel: all.some((l) => l.about), hoops, read: all.length };
 }
 
 export function grade(count: number): { name: string; line: string } {
-  if (count === 0) return { name: "Open door", line: "We found no hoops in this text." };
+  if (count === 0) return { name: "Open door", line: "We found no hoops in this text, so the steps are ours." };
   if (count <= 2) return { name: "Revolving door", line: "A step or two, then you're out." };
   if (count <= 4) return { name: "Long corridor", line: "Bring a snack." };
   if (count <= 6) return { name: "Maze", line: "Leave a trail of string." };

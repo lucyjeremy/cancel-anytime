@@ -2,22 +2,24 @@ import { v, ConvexError } from "convex/values";
 import { internalMutation, mutation, query, type MutationCtx } from "./_generated/server";
 import { internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
-import { limits } from "./limits";
+import { spend } from "./limits";
 import { findLevel } from "./levels";
 import { accepts, buildGate, buildGates, planGates, RUN_MS, toPublic, type Gate, type GateKind } from "./lib/gates";
 import { nickname } from "./lib/samples";
 
-const SHARDS = 8;
+const SHARDS = 16;
 export const PRICE_CENTS = 4999;
 
-export async function tally(ctx: MutationCtx, key: string, field: "seen" | "wrong" | "trapped") {
+type Counts = { seen?: number; wrong?: number; trapped?: number };
+
+async function tally(ctx: MutationCtx, key: string, { seen = 0, wrong = 0, trapped = 0 }: Counts) {
   const shard = Math.floor(Math.random() * SHARDS);
   const row = await ctx.db
     .query("tallies")
     .withIndex("by_key_and_shard", (q) => q.eq("key", key).eq("shard", shard))
     .unique();
-  if (row) await ctx.db.patch(row._id, { [field]: row[field] + 1 });
-  else await ctx.db.insert("tallies", { key, shard, seen: 0, wrong: 0, trapped: 0, [field]: 1 });
+  if (row) await ctx.db.patch(row._id, { seen: row.seen + seen, wrong: row.wrong + wrong, trapped: row.trapped + trapped });
+  else await ctx.db.insert("tallies", { key, shard, seen, wrong, trapped });
 }
 
 /** Creates a run and books its charge. Closing the tab does not unbook it. */
@@ -44,15 +46,14 @@ export async function createRun(
   });
   const chargeId = await ctx.scheduler.runAt(deadline, internal.runs.charge, { run: id });
   await ctx.db.patch(id, { chargeId });
-  await tally(ctx, gates[0].kind, "seen");
-  await tally(ctx, "all", "seen");
+  await tally(ctx, "in", { seen: 1 });
   return id;
 }
 
 export const start = mutation({
   args: { level: v.string() },
   handler: async (ctx, { level }) => {
-    await limits.limit(ctx, "start", { throws: true });
+    await spend(ctx, "start");
     return createRun(ctx, { level, seed: Math.floor(Math.random() * 2 ** 31), startAt: Date.now() });
   },
 });
@@ -95,9 +96,9 @@ async function finish(ctx: MutationCtx, run: Doc<"runs">, status: "escaped" | "c
     holdAt: undefined,
     chargeId: undefined,
   });
+  await tally(ctx, "out", { seen: 1, trapped: status === "charged" ? 1 : 0 });
   if (status === "charged") {
-    await tally(ctx, run.gates[Math.min(run.step, run.gates.length - 1)].kind, "trapped");
-    await tally(ctx, "all", "trapped");
+    await tally(ctx, run.gates[Math.min(run.step, run.gates.length - 1)].kind, { trapped: 1 });
   }
 }
 
@@ -141,7 +142,7 @@ export const answer = mutation({
     }
 
     if (!accepts(gate, args.answer)) {
-      await tally(ctx, gate.kind, "wrong");
+      await tally(ctx, gate.kind, { wrong: 1 });
       const step = Math.max(0, run.step - 1);
       const wrong = run.wrong + 1;
       // Fresh paperwork for both gates, so the answers move.
@@ -161,7 +162,6 @@ export const answer = mutation({
     const step = run.step + 1;
     if (step < run.gates.length) {
       await ctx.db.patch(run._id, { step, holdAt: undefined });
-      await tally(ctx, run.gates[step].kind, "seen");
       return "through";
     }
     if (run.chargeId) await ctx.scheduler.cancel(run.chargeId);

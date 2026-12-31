@@ -28,7 +28,7 @@ const up = async (url) => {
   throw new Error(`${url} did not start`);
 };
 
-const RIGHT = /^(End membership|Leave [A-Z].*|Stop my plan|.*Continue cancelling|Decline offer and keep cancelling|(Yes|No)\. I am leaving|Yes, cancel .*|\d+ Open)$/;
+const RIGHT = /^(End membership|Leave [A-Z].*|Stop my plan|.*Continue cancelling|Decline offer and keep cancelling|Keep cancelling|(Yes|No)\. I am leaving|Yes, cancel .*|\d+ Open)$/;
 
 async function solve(page) {
   const step = await page.locator(".gatehead span").nth(1).innerText();
@@ -82,6 +82,8 @@ try {
       await escape(page, (c) => snap(page, `desk-${c.split("at-").pop()}`));
       await snap(page, "desk-won");
       assert.match(await page.locator(".bill .total").innerText(), /\$0\.00/);
+      assert.equal(await page.evaluate(() => document.activeElement.tagName), "H1", "focus lands on the result");
+      await page.getByText("No real subscription was cancelled").waitFor();
     },
     async "phone: wrong answer sends you back, then the server charges you"() {
       const page = await open(phone);
@@ -142,7 +144,27 @@ try {
       await snap(b, "phone-race");
       await Promise.all([escape(a), escape(b)]);
       await a.waitForFunction(() => document.querySelectorAll(".racers i.escaped").length === 2);
+      await a.locator(".racers li").first().getByText("1st").waitFor();
       await snap(a, "desk-race-won");
+      await a.getByRole("button", { name: "Race again" }).click();
+      await b.getByText("Pens ready").waitFor();
+      await b.locator(".gatehead").waitFor();
+    },
+    async "two tabs in one browser are two racers"() {
+      const page = await open();
+      await page.goto(`${base}/s/flexhaus`);
+      await page.getByRole("button", { name: "Race friends" }).click();
+      await page.waitForURL(/race/);
+      const tab = await page.context().newPage();
+      await tab.goto(page.url());
+      await page.getByRole("button", { name: "Start for all 2" }).waitFor();
+    },
+    async "one tap holds the phone for you"() {
+      const page = await open(phone);
+      await page.goto(`${base}/s/flexhaus`);
+      await page.getByRole("button", { name: "Start cancelling" }).click();
+      await page.getByRole("button", { name: "Can't hold? Tap once instead" }).evaluate((b) => b.click());
+      await page.getByText("Step 2 of").waitFor({ timeout: 9000 });
     },
     async "keyboard only"() {
       const page = await open();

@@ -8,7 +8,8 @@
     "typecheck": "tsc -p tsconfig.json && tsc -p convex/tsconfig.json",
     "test": "vitest run",
     "e2e": "node tests/e2e/play.mjs",
-    "deploy": "npx @convex-dev/static-hosting deploy"
+    "deploy": "npx @convex-dev/static-hosting deploy",
+    "read-featured": "convex run levels:readFeatured"
   },
   "license": "MIT",
   "dependencies": {

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "../convex/_generated/api";
+import { planGates } from "../convex/lib/gates";
 import { grade, HOOPS } from "../convex/lib/policy";
 import { Missing } from "./App";
 import { Copy, Failure, Link, Sheet } from "./parts";
@@ -18,6 +19,7 @@ export function LevelPage({ slug }: { slug: string }) {
   if (level === undefined) return <main className="desk narrow"><Sheet><p className="waiting">Finding the file…</p></Sheet></main>;
   if (!level) return <Missing />;
   const verdict = grade(level.hoops.length);
+  const steps = planGates(level.hoops).length;
 
   const act = (work: () => Promise<string>) => async () => {
     setBusy(true);
@@ -33,7 +35,7 @@ export function LevelPage({ slug }: { slug: string }) {
         {level.url
           ? <p className="muted source">Read from <a href={level.url} rel="noreferrer nofollow" target="_blank">{level.url}</a></p>
           : <p className="muted">{level.tagline}</p>}
-        <p className="verdict"><b>{verdict.name}.</b> {level.hoops.length > 0 && `${level.hoops.length} ${level.hoops.length === 1 ? "hoop" : "hoops"} found. `}{verdict.line}</p>
+        <p className="verdict"><b>{verdict.name}.</b> {level.hoops.length > 0 && `${level.hoops.length} ${level.hoops.length === 1 ? "hoop" : "hoops"} found. `}{verdict.line}{level.hoops.length > steps && ` We squeezed them into ${steps} steps.`}</p>
         {level.hoops.length > 0 && (
           <dl className="hoops">
             {level.hoops.map((h) => (
@@ -49,8 +51,8 @@ export function LevelPage({ slug }: { slug: string }) {
         <Failure>{error}</Failure>
         {level.source !== "sample" && (
           <p className="muted small">
-            Fixed rules picked these sentences, so they can miss things or misread them. Check the page itself
-            before you rely on this. Steps without a quote in the game are ours, not theirs.
+            Playing this doesn't cancel anything for real. Fixed rules picked these sentences, so they can miss things or misread them. Check the page itself
+            before you rely on this.
           </p>
         )}
       </Sheet>
