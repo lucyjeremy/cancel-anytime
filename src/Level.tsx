@@ -5,6 +5,7 @@ import { planGates } from "../convex/lib/gates";
 import { grade, HOOPS } from "../convex/lib/policy";
 import { Missing } from "./App";
 import { Copy, Failure, Link, Sheet } from "./parts";
+import { lastRun } from "./account";
 import { go, message, playerKey, seconds, useOffset } from "./util";
 
 export function LevelPage({ slug }: { slug: string }) {
@@ -44,7 +45,7 @@ export function LevelPage({ slug }: { slug: string }) {
           </dl>
         )}
         <div className="row">
-          <button className="btn solid big" disabled={busy} onClick={act(async () => `/run/${await start({ level: slug })}`)}>Start cancelling</button>
+          <button className="btn solid big" disabled={busy} onClick={act(async () => `/run/${await start({ level: slug, again: lastRun() })}`)}>Start cancelling</button>
           <button className="btn big" disabled={busy} onClick={act(async () => `/race/${await open({ level: slug, key: playerKey() })}`)}>Race friends</button>
           {level.source !== "sample" && <Copy text={location.href} label="Copy link" />}
         </div>

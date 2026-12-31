@@ -166,6 +166,23 @@ try {
       await page.getByRole("button", { name: "Can't hold? Tap once instead" }).evaluate((b) => b.click());
       await page.getByText("Step 2 of").waitFor({ timeout: 9000 });
     },
+    async "closing the tab doesn't cancel anything, and the bill finds you"() {
+      const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+      const page = await context.newPage();
+      await page.goto(base);
+      await page.getByRole("button", { name: "Start cancelling" }).click();
+      await page.locator(".gatehead").waitFor();
+      await page.close();
+      const later = await context.newPage();
+      await later.goto(base);
+      await later.getByText("You're still inside Flexhaus Gym").waitFor();
+      await snap(later, "desk-still-inside");
+      await later.getByText("While you were out").waitFor({ timeout: 65_000 });
+      assert.match(await later.locator(".away").innerText(), /You walked out on Flexhaus Gym with 5\d\.\ds to go/);
+      await snap(later, "desk-while-out");
+      await later.getByRole("button", { name: "Fine, keep it" }).click();
+      await later.locator(".away").waitFor({ state: "detached" });
+    },
     async "keyboard only"() {
       const page = await open();
       await page.goto(`${base}/s/flexhaus`);

@@ -2,8 +2,9 @@ import { useState, type FormEvent } from "react";
 import * as Sentry from "@sentry/react";
 import { useAction, useMutation, useQuery } from "convex/react";
 import { api } from "../convex/_generated/api";
+import { lastRun, settle, useAccount } from "./account";
 import { Failure, Link, Sheet } from "./parts";
-import { dollars, GATE_NAMES, go, message, seconds, useOffset } from "./util";
+import { dollars, GATE_NAMES, go, message, seconds, useNow, useOffset } from "./util";
 
 export function Home() {
   const samples = useQuery(api.levels.list, {});
@@ -17,7 +18,7 @@ export function Home() {
     setBusy(true);
     setError("");
     try {
-      go(`/run/${await start({ level: choice })}`);
+      go(`/run/${await start({ level: choice, again: lastRun() })}`);
     } catch (e) {
       setError(message(e));
       setBusy(false);
@@ -26,6 +27,7 @@ export function Home() {
 
   return (
     <main className="desk home">
+      <WhileYouWereOut />
       <Sheet copies className="hero">
         <h1 className="wordmark">Cancel<br />Anytime</h1>
         <p className="lead">
@@ -56,6 +58,49 @@ export function Home() {
         <Ledger />
       </div>
     </main>
+  );
+}
+
+/** The bill finds you. */
+function WhileYouWereOut() {
+  const account = useAccount();
+  const start = useMutation(api.runs.start);
+  const offset = useOffset();
+  const now = useNow(offset, !!account?.open);
+  const [error, setError] = useState("");
+  if (!account) return null;
+
+  if (account.open && offset !== null && account.open.deadline > now) {
+    return (
+      <Sheet tone="pink" className="away">
+        <h2>You're still inside {account.open.levelName}</h2>
+        <p className="lead">{Math.ceil((account.open.deadline - now) / 1000)} seconds until it charges you. Reading this page isn't cancelling.</p>
+        <div className="row"><Link to={`/run/${account.open.run}`} className="btn solid">Go back in</Link></div>
+      </Sheet>
+    );
+  }
+
+  const charge = account.surprise;
+  if (!charge) return null;
+  const left = account.left[charge.run];
+  return (
+    <Sheet tone="pink" className="away">
+      <div><span className="stamp">Charged $49.99</span></div>
+      <h2>While you were out</h2>
+      <p className="lead">
+        {left && left < charge.deadline
+          ? <>You walked out on {charge.levelName} with {seconds(charge.deadline - left)} to go. It charged you anyway.</>
+          : <>{charge.levelName} charged you.</>}{" "}
+        {account.charges > 1 && <>You now owe {dollars(account.owedCents)} across {account.charges} subscriptions.</>}
+      </p>
+      <div className="row">
+        <button className="btn solid" onClick={() => start({ level: charge.level, again: charge.run }).then(
+          (id) => { settle(charge.run); go(`/run/${id}`); }, (e) => setError(message(e)))}>Try to cancel again</button>
+        <button className="btn" onClick={() => account.runs.forEach((r) => r.status === "charged" && settle(r.run))}>Fine, keep it</button>
+      </div>
+      <Failure>{error}</Failure>
+      <p className="small">Pretend money. The charge ran on the server while this page was closed.</p>
+    </Sheet>
   );
 }
 

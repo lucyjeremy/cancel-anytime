@@ -51,10 +51,38 @@ export async function createRun(
 }
 
 export const start = mutation({
-  args: { level: v.string() },
-  handler: async (ctx, { level }) => {
+  args: { level: v.string(), again: v.optional(v.string()) },
+  handler: async (ctx, { level, again }) => {
     await spend(ctx, "start");
-    return createRun(ctx, { level, seed: Math.floor(Math.random() * 2 ** 31), startAt: Date.now() });
+    // A returning customer keeps the name on their earlier bill. Nobody types one.
+    const id = again === undefined ? null : ctx.db.normalizeId("runs", again);
+    const player = id ? (await ctx.db.get(id))?.player : undefined;
+    return createRun(ctx, { level, seed: Math.floor(Math.random() * 2 ** 31), startAt: Date.now(), player });
+  },
+});
+
+/** The bill for the runs this browser remembers. Knowing a run's id is what makes it yours. */
+export const account = query({
+  args: { runs: v.array(v.string()) },
+  handler: async (ctx, args) => {
+    const found = await Promise.all(
+      args.runs.slice(0, 20).map(async (text) => {
+        const id = ctx.db.normalizeId("runs", text);
+        const run = id && (await ctx.db.get(id));
+        return run && {
+          run: text,
+          level: run.level,
+          levelName: run.levelName,
+          player: run.player,
+          status: run.status,
+          deadline: run.deadline,
+          endedAt: run.endedAt ?? null,
+        };
+      }),
+    );
+    const runs = found.filter((run) => run !== null);
+    const charges = runs.filter((run) => run.status === "charged").length;
+    return { runs, charges, owedCents: charges * PRICE_CENTS };
   },
 });
 

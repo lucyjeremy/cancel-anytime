@@ -1,11 +1,26 @@
+import { useEffect } from "react";
 import { Home } from "./Home";
 import { LevelPage } from "./Level";
 import { RunPage } from "./Run";
 import { RacePage } from "./Race";
 import { Link, Sheet } from "./parts";
+import { wake } from "./sound";
 import { usePath } from "./util";
 
+/** Sound needs a click first. Any click will do, for example after a reload. */
+function useWake() {
+  useEffect(() => {
+    addEventListener("pointerdown", wake);
+    addEventListener("keydown", wake);
+    return () => {
+      removeEventListener("pointerdown", wake);
+      removeEventListener("keydown", wake);
+    };
+  }, []);
+}
+
 export function App() {
+  useWake();
   const [, page, id] = usePath().split("/");
   if (!page) return <Home />;
   if (page === "s" && id) return <LevelPage slug={id} key={id} />;

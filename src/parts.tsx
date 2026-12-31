@@ -1,4 +1,5 @@
-import { useState, type MouseEvent, type ReactNode } from "react";
+import { useState, useSyncExternalStore, type MouseEvent, type ReactNode } from "react";
+import { isMuted, onMuteChange, setMuted } from "./sound";
 import { go } from "./util";
 
 /** A sheet of the triplicate form. `copies` shows the yellow and pink underneath. */
@@ -30,6 +31,15 @@ export function Copy({ text, label }: { text: string; label: string }) {
       }
     >
       {state}
+    </button>
+  );
+}
+
+export function Mute() {
+  const muted = useSyncExternalStore(onMuteChange, isMuted);
+  return (
+    <button className="textlink mute" aria-pressed={muted} onClick={() => setMuted(!muted)}>
+      {muted ? "Sound off" : "Sound on"}
     </button>
   );
 }

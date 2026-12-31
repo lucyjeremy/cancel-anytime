@@ -87,6 +87,19 @@ describe("a run", () => {
   });
 });
 
+describe("your account", () => {
+  test("remembers what you owe and keeps your name, for run ids you hold", async () => {
+    const t = backend();
+    const first = await t.mutation(api.runs.start, { level: "flexhaus" });
+    await settle(t);
+    const second = await t.mutation(api.runs.start, { level: "noodle-crate", again: first });
+    const account = await t.query(api.runs.account, { runs: [second, first, "nonsense"] });
+    expect(account).toMatchObject({ charges: 1, owedCents: 4999, runs: [{ status: "running" }, { status: "charged" }] });
+    expect(account.runs[0].player).toBe(account.runs[1].player);
+    await settle(t);
+  });
+});
+
 describe("the ledger", () => {
   test("counts who is inside, and never repeats a name a visitor typed", async () => {
     const t = backend();

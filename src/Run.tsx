@@ -5,8 +5,10 @@ import type { FunctionReturnType } from "convex/server";
 import { api } from "../convex/_generated/api";
 import type { Id } from "../convex/_generated/dataModel";
 import { Missing } from "./App";
-import { Copy, Failure, Link, Sheet } from "./parts";
-import { GATE_NAMES, go, message, seconds, useNow, useOffset } from "./util";
+import { leftAt, remember, settle, useAccount, useWalkout } from "./account";
+import { Copy, Failure, Link, Mute, Sheet } from "./parts";
+import * as sound from "./sound";
+import { dollars, GATE_NAMES, go, message, seconds, useNow, useOffset } from "./util";
 
 type View = NonNullable<FunctionReturnType<typeof api.runs.get>>;
 type Gate = NonNullable<View["gate"]>;
@@ -27,7 +29,23 @@ export function Play({ run, view, after }: { run: Id<"runs">; view: View; after?
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
-  if (view.status !== "running") return <Ending view={view} after={after} />;
+  const running = view.status === "running";
+  useEffect(() => remember(run), [run]);
+  useWalkout(run, running, offset);
+
+  const left = Math.min(60_000, Math.max(0, view.deadline - now));
+  const count = Math.ceil(left / 1000);
+  const started = offset !== null && view.startAt <= now;
+  useEffect(() => {
+    if (running && started && count <= 10) sound.tick(count <= 5);
+  }, [running, started, count]);
+  useEffect(() => {
+    if (!running) return;
+    document.title = started ? `${count}s until $49.99` : "Cancel Anytime";
+    return () => void (document.title = "Cancel Anytime");
+  }, [running, started, count]);
+
+  if (!running) return <Ending run={run} view={view} after={after} />;
 
   const wait = view.startAt - now;
   // Until the clocks agree, don't show a step that may not have started.
@@ -45,6 +63,8 @@ export function Play({ run, view, after }: { run: Id<"runs">; view: View; after?
         span.setAttribute("outcome", outcome);
         return outcome;
       });
+      if (result === "back") sound.stamp();
+      if (result === "through") sound.paper();
       if (result !== "ignored") setBack(result === "back");
     } catch (e) {
       setError(message(e));
@@ -52,7 +72,6 @@ export function Play({ run, view, after }: { run: Id<"runs">; view: View; after?
     setBusy(false);
   }
 
-  const left = Math.min(60_000, Math.max(0, view.deadline - now));
   const gate = view.gate!;
   if (now - view.deadline > 1000) {
     return <Sheet copies className="countdown"><p className="lead">Checking with billing…</p></Sheet>;
@@ -88,7 +107,7 @@ function Timer({ left }: { left: number }) {
   const digits = (Math.floor(left / 100) / 10).toFixed(1).padStart(4, "0");
   return (
     <div className={`timer ${left < 10_000 ? "late" : ""}`} role="timer" aria-label={`${Math.ceil(left / 1000)} seconds until you are charged`}>
-      <span aria-hidden="true">$49.99 due in</span>
+      <span><span aria-hidden="true">$49.99 due in</span> <Mute /></span>
       <span className="digits" aria-hidden="true">{[...digits].map((d, i) => (d === "." ? <b key={i}>.</b> : <i key={i}>{d}</i>))}</span>
     </div>
   );
@@ -140,8 +159,11 @@ function Hold({ run, need, holdAt, now, done }: { run: Id<"runs">; need: number;
   const set = (next: boolean) => {
     if (down.current === next) return;
     down.current = next;
+    if (next) sound.startHold();
+    else sound.stopHold();
     void hold({ run, down: next }).catch(() => {});
   };
+  useEffect(() => sound.stopHold, []);
   const share = holdAt === null ? 0 : Math.min(1, (now - holdAt) / need);
 
   useEffect(() => {
@@ -178,15 +200,20 @@ function Hold({ run, need, holdAt, now, done }: { run: Id<"runs">; need: number;
   );
 }
 
-function Ending({ view, after }: { view: View; after?: ReactNode }) {
+function Ending({ run, view, after }: { run: Id<"runs">; view: View; after?: ReactNode }) {
+  const account = useAccount();
+  const [away] = useState(() => leftAt(run));
   const start = useMutation(api.runs.start);
   const [error, setError] = useState("");
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     heading.current?.focus({ preventScroll: true });
     scrollTo(0, 0);
-  }, []);
+    settle(run);
+  }, [run]);
   const won = view.status === "escaped";
+  useEffect(() => (won ? sound.free() : sound.charge()), [won]);
+  const missed = !won && away !== null && away < view.deadline ? view.deadline - away : null;
   const home = `${location.origin}/s/${view.level}`;
   const boast = `I had 60 seconds to cancel ${view.levelName} in Cancel Anytime, a game. ${
     won
@@ -197,10 +224,12 @@ function Ending({ view, after }: { view: View; after?: ReactNode }) {
     <>
       <Sheet tone={won ? "white" : "pink"} copies={won} className="ending">
         <div aria-hidden="true"><span className={`stamp ${won ? "ok" : ""}`}>{won ? "Cancelled" : "Charged $49.99"}</span></div>
-        <h1 className="title" ref={heading} tabIndex={-1}><span className="sr">{won ? "Cancelled." : "Charged $49.99."} </span>{won ? `You left ${view.levelName}` : "Thank you for staying"}</h1>
+        <h1 className="title" ref={heading} tabIndex={-1}><span className="sr">{won ? "Cancelled." : "Charged $49.99."} </span>{won ? `You left ${view.levelName}` : missed !== null ? "You walked out. We charged you anyway." : "Thank you for staying"}</h1>
         <p className="lead">
           {won
             ? <>It took {seconds(view.ms!)}. {view.wrong === 0 ? "You didn't put a foot wrong." : `They pulled you back ${view.wrong} ${view.wrong === 1 ? "time" : "times"}.`}</>
+            : missed !== null
+            ? <>You left with {seconds(missed)} on the clock, at step {view.step + 1} of {view.total}. The charge was booked the moment you started, and closing a tab isn't cancelling.</>
             : <>Time ran out at step {view.step + 1} of {view.total}: {GATE_NAMES[view.stuckOn].toLowerCase()}. The charge was booked the moment you started.</>}
         </p>
         <dl className="bill">
@@ -208,10 +237,11 @@ function Ending({ view, after }: { view: View; after?: ReactNode }) {
           <div><dt>Steps cleared</dt><dd>{view.step} of {view.total}</dd></div>
           <div><dt>Wrong turns</dt><dd>{view.wrong}</dd></div>
           <div className="total"><dt>Amount due</dt><dd>{won ? "$0.00" : "$49.99"}</dd></div>
+          {account && account.charges > (won ? 0 : 1) && <div><dt>Your account so far</dt><dd>{account.charges} charges, {dollars(account.owedCents)}</dd></div>}
         </dl>
         <div className="row">
           {!after && (
-            <button className="btn solid big" onClick={() => start({ level: view.level }).then((id) => go(`/run/${id}`, true), (e) => setError(message(e)))}>
+            <button className="btn solid big" onClick={() => start({ level: view.level, again: run }).then((id) => go(`/run/${id}`, true), (e) => setError(message(e)))}>
               {won ? "Go again" : "Try to cancel again"}
             </button>
           )}
