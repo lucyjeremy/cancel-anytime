@@ -26,7 +26,7 @@ Every line and what was heard: `tests/voice/result.json`. To repeat it: `node te
 
 ## How long he takes
 
-One 3.9-second recording, sent 18 times, sent the way the game sends them, from outside: typically **0.25 seconds**
+One 3.9-second recording, sent 18 times the way the game sends it, from outside: typically **0.25 seconds**
 until the verdict was back, 0.29 at the slowest. In a browser it took 0.8 seconds from letting go of the button to
 seeing the result, which includes turning the recording into WAV.
 

@@ -3,7 +3,7 @@ import { useAction, useMutation, useQuery } from "convex/react";
 import { api } from "../convex/_generated/api";
 import type { Id } from "../convex/_generated/dataModel";
 import { SMALL_PRINT } from "../convex/lib/greg";
-import { MAX_TALK_MS, micReady, record } from "./mic";
+import { MAX_TALK_MS, micReady, openMic, record } from "./mic";
 import * as sound from "./sound";
 import { message } from "./util";
 
@@ -63,11 +63,18 @@ export function Call({ run, step, question, heard, back }: {
   const [state, setState] = useState<"idle" | "recording" | "sending">("idle");
   const [error, setError] = useState("");
   const [typing, setTyping] = useState(() => !micReady());
+  const hears = useQuery(api.voice.available, {});
   const tape = useRef<ReturnType<typeof record>>(null);
   const limit = useRef<ReturnType<typeof setTimeout>>(undefined);
   // On a new question the last thing he heard belongs to an earlier call.
   const line = said && heard ? heard.reply : question;
   const talking = useGregSays(line);
+
+  async function talk() {
+    setError("");
+    if (await openMic()) setTyping(false);
+    else setError("Your browser didn't let us use the microphone. Typing works just as well.");
+  }
 
   async function send(work: () => Promise<{ outcome: string; text?: string }>) {
     setState("sending");
@@ -150,6 +157,7 @@ export function Call({ run, step, question, heard, back }: {
         </form>
       )}
       {!typing && <button className="textlink" onClick={() => setTyping(true)}>Type it instead</button>}
+      {typing && hears && <button className="btn" onClick={() => void talk()}>Say it out loud (uses the microphone)</button>}
       {error && <p className="failure" role="alert">{error}</p>}
       <p className="smallprint">{SMALL_PRINT}{!typing && " Your voice goes to AssemblyAI to be written down. We don't keep it."}</p>
     </div>

@@ -39,7 +39,7 @@ async function solve(page) {
   const step = await page.locator(".gatehead span").nth(1).innerText();
   if (await page.locator(".call").count()) {
     await page.getByLabel("Your answer").fill("I want to cancel");
-    await page.getByRole("button", { name: "Say it" }).click();
+    await page.getByRole("button", { name: "Say it", exact: true }).click();
   } else if (await page.locator(".hold").count()) {
     await page.locator(".hold").hover();
     await page.mouse.down();
@@ -220,6 +220,17 @@ try {
       await snap(page, "desk-said-yes");
       await talk();
       await page.getByText("Step 3 of").waitFor();
+    },
+    async "switching to the microphone in the middle of a call"() {
+      if (live) return;
+      const page = await open({ permissions: ["microphone"] });
+      await page.goto(base);
+      await page.getByRole("button", { name: "Start cancelling" }).click();
+      await solve(page);
+      await page.getByRole("button", { name: "Say it out loud" }).click();
+      await page.getByRole("button", { name: "Hold to talk" }).waitFor();
+      await page.getByRole("button", { name: "Type it instead" }).click();
+      await page.getByLabel("Your answer").waitFor();
     },
     async "keyboard only"() {
       const page = await open();
