@@ -2,7 +2,7 @@
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (event) => event.waitUntil(self.clients.claim()));
 self.addEventListener("push", (event) => {
-  const { run, level } = event.data.json();
+  const { run, level, server } = event.data.json();
   event.waitUntil(
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((pages) => {
       const open = pages.some((page) => new URL(page.url).pathname === `/run/${run}`);
@@ -12,7 +12,14 @@ self.addEventListener("push", (event) => {
         tag: run,
         data: `/run/${run}`,
       });
-    }),
+    }).then(() =>
+      // Tell the server it was shown. Nothing depends on this arriving.
+      fetch(`${server}/api/mutation`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ path: "bells:shown", args: { run }, format: "json" }),
+      }).catch(() => {}),
+    ),
   );
 });
 self.addEventListener("notificationclick", (event) => {

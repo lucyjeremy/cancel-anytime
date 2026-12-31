@@ -50,6 +50,9 @@ export default defineSchema({
     /** The scheduled charge. Escaping cancels it. */
     chargeId: v.optional(v.id("_scheduled_functions")),
     endedAt: v.optional(v.number()),
+    /** When the bill was sent as a notification, and when a browser said it had shown it. */
+    billSentAt: v.optional(v.number()),
+    billShownAt: v.optional(v.number()),
     ms: v.optional(v.number()),
     race: v.optional(v.id("races")),
   })

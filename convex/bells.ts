@@ -46,11 +46,21 @@ async function take(ctx: MutationCtx, run: Doc<"runs">["_id"]) {
   return bell;
 }
 
+/** The browser reports back once, after showing the notification. */
+export const shown = mutation({
+  args: { run: v.id("runs") },
+  handler: async (ctx, { run }) => {
+    const row = await ctx.db.get(run);
+    if (row?.billSentAt && !row.billShownAt) await ctx.db.patch(run, { billShownAt: Date.now() });
+  },
+});
+
 /** Takes the bell down when a run ends, and rings it only if the run was charged. */
 export async function settleBell(ctx: MutationCtx, run: Doc<"runs">, charged: boolean) {
   const bell = await take(ctx, run._id);
   if (!bell || !charged) return;
   const { endpoint, p256dh, auth } = bell;
+  await ctx.db.patch(run._id, { billSentAt: Date.now() });
   const made = samples.some((s) => s.slug === run.level);
   await ctx.scheduler.runAfter(0, internal.bill.send, {
     endpoint, p256dh, auth, run: run._id, level: made ? run.levelName : `The ${run.levelName} level`,

@@ -181,7 +181,12 @@ describe("proving it", () => {
     expect(await t.mutation(api.bells.hang, { run, ...bell })).toBe(true);
     await settle(t);
     expect(push).toHaveBeenCalledTimes(1);
-    expect(JSON.parse(push.mock.calls[0][1])).toEqual({ run, level: "Flexhaus Gym" });
+    expect(JSON.parse(push.mock.calls[0][1])).toMatchObject({ run, level: "Flexhaus Gym" });
+    const row = () => t.run((ctx) => ctx.db.get(run));
+    expect((await row())!.billSentAt).toBeDefined();
+    expect((await row())!.billShownAt).toBeUndefined();
+    await t.mutation(api.bells.shown, { run });
+    expect((await row())!.billShownAt).toBeDefined();
     expect(await bells(t)).toEqual([]);
   });
 
@@ -192,6 +197,8 @@ describe("proving it", () => {
     while ((await solve(t, run)) !== "escaped");
     await settle(t);
     expect(push).not.toHaveBeenCalled();
+    await t.mutation(api.bells.shown, { run });
+    expect((await t.run((ctx) => ctx.db.get(run)))!.billShownAt).toBeUndefined();
     expect(await bells(t)).toEqual([]);
   });
 
