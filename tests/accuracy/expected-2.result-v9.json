@@ -1,13 +1,13 @@
 {
-  "rulesVersion": 8,
+  "rulesVersion": 9,
   "pages": 14,
   "rules": {
-    "right": 45,
-    "missed": 10,
+    "right": 44,
+    "missed": 11,
     "invented": 5,
     "perfect": 3,
     "cells": 196,
-    "correctCells": 181,
+    "correctCells": 180,
     "mistakes": [
       {
         "page": "disneyplus",
@@ -50,6 +50,12 @@
         "kind": "confirm",
         "what": "missed",
         "quote": "Terminate your subscription by clicking on “Cancel auto-renewal.”"
+      },
+      {
+        "page": "nordblog",
+        "kind": "dataLoss",
+        "what": "missed",
+        "quote": "Terminating your Nord Account may limit access to your files and passwords due to the reduced features of a downgraded plan."
       },
       {
         "page": "norton",

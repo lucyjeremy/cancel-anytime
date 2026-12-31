@@ -87,6 +87,10 @@ describe("reading a policy", () => {
     expect(readPolicy(text).hoops).toEqual([{ kind: "fee", quote: "If you cancel after 14 days, an early termination fee applies." }]);
   });
 
+  test("a heading alone is not evidence", () => {
+    expect(kinds("## Cancellation fee and refunds\nA refund depends on when you cancel.")).toEqual([]);
+  });
+
   test("clips a wall of legal text to the part that matters", () => {
     const wall = "Should the Member wish to cancel this agreement " + "under any circumstance whatsoever and ".repeat(40) + "the Member shall send a signed letter by certified mail " + "to the registered office ".repeat(40);
     const [hoop] = readPolicy(wall).hoops;

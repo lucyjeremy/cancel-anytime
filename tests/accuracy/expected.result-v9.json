@@ -1,13 +1,13 @@
 {
-  "rulesVersion": 8,
+  "rulesVersion": 9,
   "pages": 14,
   "rules": {
-    "right": 48,
-    "missed": 10,
+    "right": 47,
+    "missed": 11,
     "invented": 1,
-    "perfect": 5,
+    "perfect": 4,
     "cells": 196,
-    "correctCells": 185,
+    "correctCells": 184,
     "mistakes": [
       {
         "page": "audible",
@@ -62,6 +62,12 @@
         "kind": "phone",
         "what": "invented",
         "quote": "Call 866-635-8641"
+      },
+      {
+        "page": "virginmedia",
+        "kind": "dataLoss",
+        "what": "missed",
+        "quote": "If you keep other Virgin Media services, any discounts, offers or benefits linked to the cancelled service may no longer apply."
       },
       {
         "page": "washingtonpost",

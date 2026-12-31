@@ -140,11 +140,14 @@ export async function readPage(url: URL, fresh = false): Promise<string> {
   return text;
 }
 
-const scrape = async (url: URL, fresh = false) => ({
-  name: url.hostname.replace(/^(www|helpx?|support|help-centre)\./, ""),
-  url: url.href,
-  hoops: check(await readPage(url, fresh)),
-});
+async function scrape(url: URL, fresh = false) {
+  const wrong = FEATURED.find((page) => page.url === url.href)?.wrong ?? [];
+  return {
+    name: url.hostname.replace(/^(www|helpx?|support|help-centre)\./, ""),
+    url: url.href,
+    hoops: check(await readPage(url, fresh)).filter((h) => !wrong.includes(h.kind)),
+  };
+}
 
 /** Finds a company's own cancellation page by name. The player says which one is right. */
 export const find = action({

@@ -340,6 +340,14 @@ describe("making a level", () => {
     expect(await t.query(api.levels.featured, {})).toMatchObject([{ hoops: 1, quote: "To cancel, call us on Tuesday." }]);
   });
 
+  test("leaves out what a person found to be wrong on a featured page", async () => {
+    const t = backend();
+    const page = FEATURED.find((f) => f.wrong?.includes("login"))!;
+    vi.stubGlobal("fetch", async () => Response.json({ data: { markdown: "To cancel, sign in.\nTo cancel, send a signed letter." } }));
+    const slug = await t.action(api.levels.fromUrl, { url: page.url });
+    expect((await t.query(api.levels.get, { slug }))!.hoops.map((h) => h.kind)).toEqual(["mail"]);
+  });
+
   test("finds a company's own page by name", async () => {
     const t = backend();
     const fetch = vi.fn(async (_url: string, _init: RequestInit) => Response.json({ data: { web: [

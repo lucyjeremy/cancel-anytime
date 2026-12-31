@@ -27,7 +27,7 @@ export const counted = (hoops: { kind: string }[]) =>
   hoops.filter((h) => HOOPS[h.kind as HoopKind].group !== "ordinary").length;
 
 /** Goes up when the rules change, so pages read by older rules are read again. */
-export const RULES_VERSION = 8;
+export const RULES_VERSION = 9;
 
 export type HoopKind = keyof typeof HOOPS;
 export type Hoop = { kind: HoopKind; quote: string };
@@ -180,11 +180,12 @@ export function readPolicy(text: string): Reading {
   // Rules are written with straight quotes. The swap is one for one, so positions still line up.
   const plain = all.map((l) => l.text.replace(/[\u2018\u2019\u02bc]/g, "'"));
   const hoops: Hoop[] = [];
-  /** A sentence about cancelling beats one near it, and either beats a bare heading. */
+  /** A sentence about cancelling beats one near it. A heading proves nothing by itself. */
   const steps = new Set(all.filter((line) => line.list && line.about).map((line) => line.list));
   const weight = (i: number) => {
     const beside = (j: number) => all[j]?.about && all[j].section === all[i].section;
-    if (all[i].heading) return all[i].about ? 1 : 0;
+    // "Cancellation fee and refunds" names a topic. It doesn't say there is a fee.
+    if (all[i].heading) return 0;
     return all[i].about ? 3 : all[i].under || steps.has(all[i].list) || beside(i - 1) || beside(i + 1) ? 2 : 0;
   };
   for (const rule of RULES) {
