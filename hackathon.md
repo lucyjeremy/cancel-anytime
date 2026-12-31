@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** none
 - **Started:** 2026-12-31T12:34:45Z
-- **Last updated:** 2026-12-31T12:34:45Z
+- **Last updated:** 2026-12-31T13:10:50Z
 
 ## Partner evidence
 
@@ -30,3 +30,9 @@ answer and times the phone queue (`convex/runs.ts`). Races give everyone the sam
 one (`convex/lib/policy.ts`), fed by Firecrawl or pasted text (`convex/levels.ts`). The public ledger shows
 who is inside and where people get stuck (`convex/office.ts`). Tested on a local simulator, not yet on a
 Convex deployment.
+
+### 2026-12-31 - 6df0c74
+Deployed to Convex with static hosting and played the live site in a browser: a win, a server charge, a
+pasted policy, a two-person race, and a keyboard-only run (`tests/e2e/play.mjs`). The live race showed the
+first step for a moment before the countdown, so pages now sync with the server clock before a run starts
+(`src/util.ts`, `src/Run.tsx`). Reading links through Firecrawl is not switched on yet.
