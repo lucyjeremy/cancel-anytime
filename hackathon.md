@@ -3,10 +3,10 @@
 - **Project:** Cancel Anytime
 - **Event:** Build Break
 - **What it does:** A game where you have 60 seconds to cancel a subscription before the server charges you pretend money, with levels built from real cancellation pages.
-- **Live app:** not deployed
-- **Repo:** none
+- **Live app:** https://usable-ocelot-345.convex.site
+- **Repo:** https://github.com/lucyjeremy/cancel-anytime
 - **Frontend:** Convex static hosting
-- **Convex deployment:** not deployed
+- **Convex deployment:** https://usable-ocelot-345.convex.cloud
 - **Components:** @convex-dev/static-hosting, @convex-dev/rate-limiter
 - **Partner stack:** convex, firecrawl, sentry
 - **Convex features:** schema, indexes, queries, mutations, actions, scheduled functions, realtime queries

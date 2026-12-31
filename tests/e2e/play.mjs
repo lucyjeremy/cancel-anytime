@@ -1,6 +1,7 @@
 /**
  * Plays the game in a real browser against the real convex/ functions.
- *   npm run e2e            needs Playwright and a Chromium
+ *   npm run e2e                         needs Playwright and a Chromium
+ *   LIVE=https://… npm run e2e          plays a deployed copy instead
  * Screenshots land in $SHOTS when it is set.
  */
 import { spawn, execFileSync } from "node:child_process";
@@ -11,13 +12,14 @@ let playwright;
 try { playwright = require("playwright"); }
 catch { playwright = require(execFileSync("npm", ["root", "-g"]).toString().trim() + "/playwright"); }
 
+const live = process.env.LIVE;
 const bin = (name) => `node_modules/.bin/${name}`;
-execFileSync(bin("vite"), ["build", "--mode", "e2e", "--outDir", "dist/e2e", "--logLevel", "warn"], { stdio: "inherit" });
-const kids = [
+if (!live) execFileSync(bin("vite"), ["build", "--mode", "e2e", "--outDir", "dist/e2e", "--logLevel", "warn"], { stdio: "inherit" });
+const kids = live ? [] : [
   spawn(bin("vitest"), ["run", "--config", "tests/e2e/vitest.config.ts"], { stdio: "ignore" }),
   spawn(bin("vite"), ["preview", "--outDir", "dist/e2e", "--port", "4311", "--strictPort", "--host", "127.0.0.1"], { stdio: "ignore" }),
 ];
-const base = "http://127.0.0.1:4311";
+const base = live ?? "http://127.0.0.1:4311";
 const up = async (url) => {
   for (let i = 0; i < 100; i++) {
     if (await fetch(url).then(() => true, () => false)) return;
@@ -55,9 +57,9 @@ async function escape(page, shot) {
 }
 
 let failed = false;
-const browser = await playwright.chromium.launch();
+const browser = await playwright.chromium.launch(live && process.env.HTTPS_PROXY ? { proxy: { server: process.env.HTTPS_PROXY } } : {});
 try {
-  await Promise.all([up("http://127.0.0.1:4310"), up(base)]);
+  if (!live) await Promise.all([up("http://127.0.0.1:4310"), up(base)]);
   const problems = [];
   const open = async (options = {}) => {
     const page = await (await browser.newContext({ viewport: { width: 1280, height: 900 }, ...options })).newPage();
@@ -84,7 +86,7 @@ try {
     async "phone: wrong answer sends you back, then the server charges you"() {
       const page = await open(phone);
       await page.goto(base);
-      await page.getByText("Noodle Crate").click();
+      await page.locator(".choice", { hasText: "Noodle Crate" }).click();
       await fits(page);
       await page.getByRole("button", { name: "Start cancelling" }).click();
       await solve(page);
@@ -132,6 +134,8 @@ try {
       await a.getByRole("button", { name: "Start for all 2" }).waitFor();
       await snap(a, "desk-race-lobby");
       await a.getByRole("button", { name: "Start for all 2" }).click();
+      await b.getByText("Pens ready").waitFor();
+      assert.equal(await b.locator(".gatehead").count(), 0, "no peeking before the start");
       await a.locator(".gatehead").waitFor();
       await solve(a);
       await b.locator(".racers .num", { hasText: "1/" }).waitFor();

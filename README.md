@@ -8,6 +8,8 @@ retention offers, double negatives, guilt trips.
 
 ![Home page](docs/home.png)
 
+**Play it: https://usable-ocelot-345.convex.site**
+
 ## What you can do
 
 - **Play in one click.** No account. Pick a company and get out.

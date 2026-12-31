@@ -5,10 +5,11 @@ import { api } from "../convex/_generated/api";
 import { Missing } from "./App";
 import { Copy, Failure, Link, Sheet } from "./parts";
 import { Play } from "./Run";
-import { message, playerKey, seconds } from "./util";
+import { message, playerKey, seconds, useOffset } from "./util";
 
 export function RacePage({ code }: { code: string }) {
   const [key] = useState(playerKey);
+  useOffset();
   const race = useQuery(api.races.get, { code, key });
   const view = useQuery(api.runs.get, race?.run ? { run: race.run } : "skip");
   const join = useMutation(api.races.join);

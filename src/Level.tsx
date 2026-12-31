@@ -4,12 +4,13 @@ import { api } from "../convex/_generated/api";
 import { grade, HOOPS } from "../convex/lib/policy";
 import { Missing } from "./App";
 import { Copy, Failure, Link, Sheet } from "./parts";
-import { go, message, playerKey, seconds } from "./util";
+import { go, message, playerKey, seconds, useOffset } from "./util";
 
 export function LevelPage({ slug }: { slug: string }) {
   const level = useQuery(api.levels.get, { slug });
   const fastest = useQuery(api.office.fastest, { level: slug });
   const start = useMutation(api.runs.start);
+  useOffset();
   const open = useMutation(api.races.open);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");

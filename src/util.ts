@@ -21,15 +21,24 @@ export function usePath() {
   );
 }
 
-/** Milliseconds to add to this computer's clock to get the server's. */
+let knownOffset: number | null = null;
+
+/**
+ * Milliseconds to add to this computer's clock to get the server's. Measured
+ * once per visit; pages before a run call it too, so it's ready in time.
+ */
 export function useOffset() {
   const clock = useMutation(api.runs.clock);
-  const [offset, setOffset] = useState<number | null>(null);
+  const [offset, setOffset] = useState(knownOffset);
   useEffect(() => {
+    if (knownOffset !== null) return;
     let on = true;
     const sent = Date.now();
     clock({}).then(
-      (server) => on && setOffset(server - (sent + Date.now()) / 2),
+      (server) => {
+        knownOffset = server - (sent + Date.now()) / 2;
+        if (on) setOffset(knownOffset);
+      },
       () => on && setOffset(0),
     );
     return () => { on = false; };

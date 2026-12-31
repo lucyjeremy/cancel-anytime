@@ -2,11 +2,12 @@ import { useState, type FormEvent } from "react";
 import { useAction, useMutation, useQuery } from "convex/react";
 import { api } from "../convex/_generated/api";
 import { Failure, Link, Sheet } from "./parts";
-import { dollars, GATE_NAMES, go, message, seconds } from "./util";
+import { dollars, GATE_NAMES, go, message, seconds, useOffset } from "./util";
 
 export function Home() {
   const samples = useQuery(api.levels.list, {});
   const start = useMutation(api.runs.start);
+  useOffset();
   const [choice, setChoice] = useState("flexhaus");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");

@@ -34,8 +34,9 @@ export function Play({ run, view, after }: { run: Id<"runs">; view: View; after?
   if (view.status !== "running") return <Ending view={view} after={after} />;
 
   const wait = view.startAt - now;
-  if (offset !== null && wait > 0) {
-    return <Sheet copies className="countdown"><p className="lead">Pens ready</p><p className="figure huge">{Math.ceil(wait / 1000)}</p></Sheet>;
+  // Until the clocks agree, don't show a step that may not have started.
+  if (offset === null || wait > 0) {
+    return <Sheet copies className="countdown"><p className="lead">Pens ready</p><p className="figure huge">{offset === null ? "…" : Math.ceil(wait / 1000)}</p></Sheet>;
   }
 
   async function answer(value: string) {
