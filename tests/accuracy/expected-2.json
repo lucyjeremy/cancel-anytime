@@ -1,0 +1,339 @@
+{
+  "read": "2026-12-31",
+  "labelled": "Same method as expected.json, after the rules were frozen at version 6.",
+  "disagreements": 0,
+  "pages": [
+    {
+      "page": "disneyplus",
+      "url": "https://help.disneyplus.com/article/disneyplus-cancel",
+      "words": 1171,
+      "sha256": "1d32bf0c6bcbf7e929d9e55d6fe840c06a435fa8e3bf533d5068c38ad9e4f999",
+      "expected": [
+        {
+          "kind": "dataLoss",
+          "quote": "If you had been receiving a credit towards the monthly price of your Disney+, Hulu, ESPN Bundle plan for ESPN, the credit will end when you cancel your original subscription."
+        },
+        {
+          "kind": "login",
+          "quote": "Log in to [DisneyPlus.com](https://www.disneyplus.com/)"
+        },
+        {
+          "kind": "offer",
+          "quote": "Not planning to stream for a little while? If you have a **monthly subscription billed by Disney+\\***, you can pause it by following these steps through a computer or mobile browser:"
+        },
+        {
+          "kind": "otherStore",
+          "quote": "Please note that viewers who pay for Disney+ through a [third party](https://help.disneyplus.com/csp?id=csp_article_content&article=third-party-subscription) will need to contact that partner directly."
+        }
+      ]
+    },
+    {
+      "page": "evernote",
+      "url": "https://help.evernote.com/hc/en-us/articles/115005949208-How-to-cancel-your-Evernote-subscription",
+      "words": 693,
+      "sha256": "8b70f6def233f12b8460f80caa11b7c38860629ffb23ecd839daa092dd794ef2",
+      "expected": [
+        {
+          "kind": "confirm",
+          "quote": "4. Scroll to the bottom of the page and **click** _**Continue to cancel**_."
+        },
+        {
+          "kind": "dataLoss",
+          "quote": "5. Scroll to the bottom of the page and **click** _**Cancel and lose all benefits**_."
+        },
+        {
+          "kind": "login",
+          "quote": "1. **Log in to your** [**Account Settings**](https://accounts.evernote.com/settings/account/summary) via Evernote Web."
+        },
+        {
+          "kind": "otherStore",
+          "quote": "If you subscribed through Apple, you can [cancel your subscription](https://support.apple.com/HT202039) within the Apple platform."
+        },
+        {
+          "kind": "survey",
+          "quote": "5. **Provide a reason** for canceling the subscription."
+        }
+      ]
+    },
+    {
+      "page": "guardian",
+      "url": "https://help.theguardian.com/article/how-do-i-cancel-my-subscription-or-recurring-contribution",
+      "words": 444,
+      "sha256": "e13e4b83902f2076fe54599864d05c4f47757c1d73437cb30a3ea13623282f8d",
+      "expected": [
+        {
+          "kind": "chat",
+          "quote": "**Note:** This is required in order to cancel a print and Guardian Weekly subscription **in the UK**. You can [get in touch by email](https://manage.theguardian.com/help-centre/contact-us/)"
+        },
+        {
+          "kind": "dataLoss",
+          "quote": "- On the date your cancellation takes effect, your subscription card and home delivery letter will be deactivated, and you will no longer be able to use them to claim your paper."
+        },
+        {
+          "kind": "login",
+          "quote": "- Log in to [Manage My Account](https://manage.theguardian.com/), select 'Manage subscription/contribution/membership' under your account overview, and scroll to the bottom for cancellation instructions."
+        },
+        {
+          "kind": "otherStore",
+          "quote": "Subscriptions purchased through an app store must be managed directly with Apple or Google."
+        },
+        {
+          "kind": "phone",
+          "quote": "You can [get in touch by email](https://manage.theguardian.com/help-centre/contact-us/) or call us on:"
+        }
+      ]
+    },
+    {
+      "page": "headspace",
+      "url": "https://help.headspace.com/hc/en-us/articles/115008364988-How-do-I-cancel-my-subscription",
+      "words": 413,
+      "sha256": "41429dee62a550682e9b46fe1c6d3caab0ce4e7a97ed86afde4d7679b5aa516c",
+      "expected": [
+        {
+          "kind": "chat",
+          "quote": "3. If the button is not there, please send an email to help@headspace.com. We can help."
+        },
+        {
+          "kind": "login",
+          "quote": "1. Log in to your account from a desktop or mobile browser (not the mobile app) at [www.headspace.com](https://help.headspace.com/hc/en-us/articles/www.headspace.com)."
+        },
+        {
+          "kind": "noRefund",
+          "quote": "While subscriptions purchased directly through Headspace.com are non-refundable, we understand that situations can vary."
+        },
+        {
+          "kind": "otherStore",
+          "quote": "Cancellation steps can differ depending on where you subscribed (directly through us, Apple App Store, or Google Play)."
+        }
+      ]
+    },
+    {
+      "page": "hellofreshau",
+      "url": "https://hellofresh.com.au/about/how-to-cancel-hellofresh",
+      "words": 841,
+      "sha256": "b53d788f2f6f4778965710e091344e4ad11957f49732d82a8cae84006df1e1b9",
+      "expected": [
+        {
+          "kind": "confirm",
+          "quote": "5\\. The final screen will confirm ‘Your subscription is now deactivated’, then click close to confirm."
+        },
+        {
+          "kind": "login",
+          "quote": "1\\. Sign in to your HelloFresh account"
+        },
+        {
+          "kind": "notice",
+          "quote": "Make sure you update your account before 11:59 PM (Sydney time) Tuesday, the week before delivery."
+        }
+      ]
+    },
+    {
+      "page": "noom",
+      "url": "https://noom.com/support/faqs/subscription-and-billing/2025/10/how-to-cancel-your-noom-subscription-or-trial",
+      "words": 315,
+      "sha256": "e2d8e798da57f71dbf76d9658d5a349f65f5a64fe63ff547da859e74d7ed552f",
+      "expected": [
+        {
+          "kind": "login",
+          "quote": "- Sign into the [Subscription Portal](https://account.noom.com/login?_gl=1*th1kpz*_gcl_au*MTc0Nzk1Nzg1OC4xNzQ3NDAzMDkz) using your Noom login."
+        },
+        {
+          "kind": "otherStore",
+          "quote": "- If you subscribed through iOS or Android, cancel directly through the [App Store](https://support.apple.com/en-us/HT202039) or [Google Play Store](https://support.google.com/googleplay/answer/7018481?co=GENIE.Platform%3DAndroid&hl=en)."
+        }
+      ]
+    },
+    {
+      "page": "nordblog",
+      "url": "https://nordvpn.com/blog/nordvpn-cancellation-and-refund-process",
+      "words": 2843,
+      "sha256": "4c3d1f34d927676581b78824fa4d8c5b47648fe8080c96b8ba57b18b5e683652",
+      "expected": [
+        {
+          "kind": "confirm",
+          "quote": "Terminate your subscription by clicking on “Cancel auto-renewal.”"
+        },
+        {
+          "kind": "dataLoss",
+          "quote": "Terminating your Nord Account may limit access to your files and passwords due to the reduced features of a downgraded plan."
+        },
+        {
+          "kind": "login",
+          "quote": "Head to your Nord Account and log in with your email address and password."
+        },
+        {
+          "kind": "noRefund",
+          "quote": "If you cancel more than 30 days after purchase, you will no longer be eligible for a refund."
+        },
+        {
+          "kind": "otherStore",
+          "quote": "If you purchased your NordVPN subscription through the Google Play Store, you will need to turn off auto-renewal from your Google Play settings on your Android device."
+        },
+        {
+          "kind": "survey",
+          "quote": "7. 7\\. Select the reason for canceling and press “Continue.”"
+        }
+      ]
+    },
+    {
+      "page": "norton",
+      "url": "https://support.norton.com/sp/en/us/home/current/solutions/kb20100113164023EN",
+      "words": 2731,
+      "sha256": "d670fc09bdaaa21c61f513de6a54fd6cd9df38153ee16c89c7b529b7c7d686dc",
+      "expected": [
+        {
+          "kind": "chat",
+          "quote": "[Contact us](https://support.norton.com/sp/en/us/home/current/contact) to submit a request."
+        },
+        {
+          "kind": "dataLoss",
+          "quote": "- Any benefits associated with automatically renewing subscriptions may no longer be available."
+        },
+        {
+          "kind": "login",
+          "quote": "- Sign in to your [account](https://my.norton.com/) and then:"
+        },
+        {
+          "kind": "noRefund",
+          "quote": "- Subsequent monthly charges are not eligible for a refund."
+        }
+      ]
+    },
+    {
+      "page": "paramountsub",
+      "url": "https://support.paramountplus.com/s/article/PI-How-do-I-cancel-my-subscription?language=en_US",
+      "words": 2581,
+      "sha256": "8357d8b9591403585f487be51b21d62dddb526e2c77d58403d58593c784482fb",
+      "expected": [
+        {
+          "kind": "confirm",
+          "quote": "4. Click on **Turn Off Auto-Renewal** to confirm your cancellation."
+        },
+        {
+          "kind": "dataLoss",
+          "quote": "If you subscribed to Paramount+ with a promotional offer that covers the entire cost of your subscription for more than one billing period and you cancel, you will lose access at the end of your current billing period (not at the end of the promotional offer period)."
+        },
+        {
+          "kind": "login",
+          "quote": "1. Visit [amazon.com/appstoresubscriptions](https://www.amazon.com/gp/mas/your-account/myapps/yoursubscriptions?ref=mas_email) and sign in with your **Amazon** username and password."
+        },
+        {
+          "kind": "noRefund",
+          "quote": "Once you have cancelled your subscription, you will still have access to Paramount+ until the cancellation takes effect and you will not be refunded for any fees you have paid."
+        },
+        {
+          "kind": "otherStore",
+          "quote": "For cancellation, please use the steps for the device or platform that you used to sign up Paramount+."
+        }
+      ]
+    },
+    {
+      "page": "peacock",
+      "url": "https://peacocktv.com/help/article/cancellation",
+      "words": 536,
+      "sha256": "151972ee0ef8a008b423f2d3c9f65d5f77c223d369dd5c2d30af3262152a431c",
+      "expected": [
+        {
+          "kind": "chat",
+          "quote": "If you cannot log in to cancel, you can cancel via chat by clicking"
+        },
+        {
+          "kind": "confirm",
+          "quote": "- Follow the steps and once confirmed, you will see a confirmation message on screen and receive a confirmation email, which may take a few hours."
+        },
+        {
+          "kind": "login",
+          "quote": "- Log in to [your account](https://www.peacocktv.com/account/plans)."
+        },
+        {
+          "kind": "noRefund",
+          "quote": "No refunds or credits will be issued, unless required by law for any prior payments made when you cancel (or downgrade) a Peacock Premium or Peacock Premium Plus plan."
+        },
+        {
+          "kind": "otherStore",
+          "quote": "If you subscribed through a third party (e.g., Apple, Google, Roku, Amazon, etc.), you must contact the third party directly to cancel your existing plan, as Peacock does not have the ability to cancel your existing plan."
+        }
+      ]
+    },
+    {
+      "page": "squarespace",
+      "url": "https://support.squarespace.com/hc/en-us/articles/205810508",
+      "words": 1162,
+      "sha256": "dbdd101521761ee500b856f04284929b340f260a6178b688f9b8325e0d9a4c50",
+      "expected": [
+        {
+          "kind": "confirm",
+          "quote": "9. Click **Cancel subscription** to confirm the cancellation."
+        },
+        {
+          "kind": "dataLoss",
+          "quote": "Any products or [customer subscriptions](https://support.squarespace.com/hc/articles/360002012247) on your store page will be canceled."
+        },
+        {
+          "kind": "survey",
+          "quote": "6. Select your reason for canceling your subscription from the drop-down menu, then click **Next**."
+        }
+      ]
+    },
+    {
+      "page": "verizon",
+      "url": "https://verizon.com/support/knowledge-base-86514",
+      "words": 96,
+      "sha256": "06596e5c2e10627cbd614b25394a5d4b91fdd2b9c9a82837ef9a52cb6abf96b5",
+      "expected": [
+        {
+          "kind": "confirm",
+          "quote": "Review and accept the Terms & Conditions then tap\nConfirm"
+        }
+      ]
+    },
+    {
+      "page": "virginmediaie",
+      "url": "https://virginmedia.ie/customer-support/account-and-billing/your-account/leaving-virgin-media",
+      "words": 1323,
+      "sha256": "e0fc3469d359977556c5c32fe783b5cdd87bb46ac0d431e130d700646bd3553d",
+      "expected": [
+        {
+          "kind": "chat",
+          "quote": "Let us know you would like to cancel your account by visiting our contact page here [https://www.virginmedia.ie/contact/](https://www.virginmedia.ie/contact/)"
+        },
+        {
+          "kind": "fee",
+          "quote": "Important note: If you request the commencement of the performance of the services during the cancellation period, you will be liable for an amount which is in proportion to what has been provided up to the point you cancelled your order in comparison with your full contract, together with any charg"
+        },
+        {
+          "kind": "notice",
+          "quote": "If you are closing your account you will need to give us [30 days' notice](https://www.virginmedia.ie/terms/terms-and-conditions/)."
+        }
+      ]
+    },
+    {
+      "page": "zoom",
+      "url": "https://support.zoom.com/hc/en/article?id=zm_kb&sysparm_article=KB0083524",
+      "words": 1196,
+      "sha256": "3eed0401c8fe90f4419b7dec4b59f65298f2bf26e6a1c059b389826acf3b83fe",
+      "expected": [
+        {
+          "kind": "chat",
+          "quote": "- If the subscription is through a direct-sale quoted account, contact your Account Executive to cancel it."
+        },
+        {
+          "kind": "confirm",
+          "quote": "5. Follow the prompts to confirm the cancellation."
+        },
+        {
+          "kind": "login",
+          "quote": "1. Sign in to the [Zoom web portal](https://zoom.com/signin) as an account owner, admin, or user that has a custom role with billing privileges."
+        },
+        {
+          "kind": "noRefund",
+          "quote": "Subscription charges that have already been processed are non-refundable according to [Zoom's Terms of Service.](https://www.zoom.com/en/trust/terms/)"
+        },
+        {
+          "kind": "otherStore",
+          "quote": "If you purchased your Zoom subscription through a third-party billing provider, you must cancel it directly through that provider."
+        }
+      ]
+    }
+  ]
+}
