@@ -13,13 +13,13 @@
 - **Auth:** none
 - **AI models:** none
 - **Started:** 2026-12-31T12:34:45Z
-- **Last updated:** 2026-12-31T13:10:50Z
+- **Last updated:** 2026-12-31T13:38:44Z
 
 ## Partner evidence
 
 - **Convex:** runs, scheduled charges, races, public ledger, rate limits, site hosting (`convex/runs.ts`, `convex/races.ts`, `convex/office.ts`, `convex/convex.config.ts`)
 - **Firecrawl:** reads a cancellation page into text for the rule engine; works without a key up to a daily cap, and `FIRECRAWL_API_KEY` lifts it (`convex/levels.ts`)
-- **Sentry:** browser error capture and performance tracing, off until `VITE_SENTRY_DSN` is set (`src/main.tsx`)
+- **Sentry:** browser errors, page reads that fail, and a span per answer, off until `VITE_SENTRY_DSN` is set (`src/main.tsx`, `src/Run.tsx`, `src/Home.tsx`)
 
 ## Log
 
@@ -36,3 +36,12 @@ Deployed to Convex with static hosting and played the live site in a browser: a 
 pasted policy, a two-person race, and a keyboard-only run (`tests/e2e/play.mjs`). The live race showed the
 first step for a moment before the countdown, so pages now sync with the server clock before a run starts
 (`src/util.ts`, `src/Run.tsx`).
+
+### 2026-12-31 - d201b36
+Read real cancellation pages through Firecrawl and fixed what the rules got wrong: curly apostrophes, "we don't
+charge a fee", numbered steps under a heading, and sentences about changing a plan (`convex/lib/policy.ts`,
+`tests/policy.test.ts`). Five pages picked by hand are now playable from the home page
+(`convex/lib/featured.ts`). Races rank finishers and can be run again (`convex/races.ts`, `src/Race.tsx`). The
+phone queue also works with a single tap (`src/Run.tsx`). A burst of simultaneous starts on the live site hit
+write conflicts, so the counters and the shared limit are sharded, and each address has its own allowance
+(`convex/limits.ts`, `convex/runs.ts`).
