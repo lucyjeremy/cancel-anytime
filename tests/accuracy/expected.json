@@ -1,0 +1,351 @@
+{
+  "read": "2026-12-31",
+  "labelled": "Two AI readers who were not shown the rules, working apart. A third settled the ones they disagreed on.",
+  "disagreements": 1,
+  "pages": [
+    {
+      "page": "audible",
+      "url": "https://audible.com/help/article/cancel-membership",
+      "words": 653,
+      "sha256": "3732a22e762b064dec03af23ee48790ed9f2d6733ca1206b4cf872f9ec605c6a",
+      "expected": [
+        {
+          "kind": "confirm",
+          "quote": "4. Select **Confirm cancellation**."
+        },
+        {
+          "kind": "dataLoss",
+          "quote": "Audible Premium members will lose access to all unused credits and"
+        },
+        {
+          "kind": "login",
+          "quote": "**Note**: If you don't see the cancel option, verify that you're signed into the account with the active membership."
+        },
+        {
+          "kind": "offer",
+          "quote": "If you have credits but don't want to lose them when you cancel, you may be eligible to [pause your membership](https://www.audible.com/help/article/pause-your-membership)."
+        },
+        {
+          "kind": "otherStore",
+          "quote": "Audible memberships billed through Apple cannot be canceled through the Audible site and must be canceled through the App Store."
+        }
+      ]
+    },
+    {
+      "page": "canva",
+      "url": "https://canva.com/help/cancel-canva-plan",
+      "words": 3591,
+      "sha256": "bba32bd376763a247c18db98d87920449c51d050126b4f8658a30f57b691bea8",
+      "expected": [
+        {
+          "kind": "chat",
+          "quote": "- If you're on a Canva Education plan, ask your school admin for help. Admins can [contact us](https://www.canva.com/help/contact-us/) to cancel."
+        },
+        {
+          "kind": "confirm",
+          "quote": "6. Follow the on-screen prompts to confirm your cancellation."
+        },
+        {
+          "kind": "dataLoss",
+          "quote": "Team members lose access to paid features at the end of the billing period."
+        },
+        {
+          "kind": "login",
+          "quote": "1. Make sure to log in to the right Canva account or team."
+        },
+        {
+          "kind": "noRefund",
+          "quote": "In most cases, Canva subscriptions aren’t refundable, as outlined in our Terms of Use ."
+        },
+        {
+          "kind": "notice",
+          "quote": "To avoid being charged, cancel at least one day before your trial ends."
+        },
+        {
+          "kind": "offer",
+          "quote": "If you expect to use paid features again, you can pause eligible plans for 3 months."
+        },
+        {
+          "kind": "otherStore",
+          "quote": "- If you subscribed through Google Play or the App Store, cancel your subscription through that platform instead."
+        }
+      ]
+    },
+    {
+      "page": "dropbox",
+      "url": "https://help.dropbox.com/plans/cancel-family-plan",
+      "words": 659,
+      "sha256": "d4302e9b813595bdd5b9227fda9c7aae6c99c2cbb204563149b167b0d954cbaa",
+      "expected": [
+        {
+          "kind": "confirm",
+          "quote": "6. Click **Continue canceling**."
+        },
+        {
+          "kind": "dataLoss",
+          "quote": "If your account remains over the limit, Dropbox may delete files you own to bring your account below the storage limit."
+        },
+        {
+          "kind": "login",
+          "quote": "1. [Log in](https://www.dropbox.com/login) to dropbox.com."
+        },
+        {
+          "kind": "otherStore",
+          "quote": "[cancel through the app store on their mobile device](https://help.dropbox.com/plans/cancel-mobile)"
+        },
+        {
+          "kind": "survey",
+          "quote": "5. Select a reason for canceling."
+        }
+      ]
+    },
+    {
+      "page": "duolingo",
+      "url": "https://duolingo.com/help/cancel-my-super-duolingo-subscription",
+      "words": 356,
+      "sha256": "f760b2f5a770e4ae2abecf9ccd14197bf6073b7b8b6a954b1b11e56d01d01294",
+      "expected": [
+        {
+          "kind": "chat",
+          "quote": "- For Android phones/devices: Submit a “ [support request](https://www.duolingo.com/help/support-request)”"
+        },
+        {
+          "kind": "confirm",
+          "quote": "4. Select “Cancel subscription” and confirm"
+        },
+        {
+          "kind": "login",
+          "quote": "1. Sign in to your “ [Duolingo account](https://www.duolingo.com/help/cancel-my-super-duolingo-subscription)” via web browser"
+        },
+        {
+          "kind": "noRefund",
+          "quote": "- Canceling your subscription will not retroactively refund subscription payments."
+        },
+        {
+          "kind": "otherStore",
+          "quote": "6. Confirm cancellation through Google Play Store or App Store or Alipay"
+        }
+      ]
+    },
+    {
+      "page": "economist",
+      "url": "https://myaccount.economist.com/s/article/How-do-I-cancel-my-subscription",
+      "words": 382,
+      "sha256": "c94d147bc51ab0e733558da7460404c399e98412973777b13d57aa88c72883e6",
+      "expected": [
+        {
+          "kind": "chat",
+          "quote": "If your organisation purchased a Team subscription through _The Economist_ Pro website, please [contact](https://www.economist.com/pro) _The Economist_ Pro support team for assistance."
+        },
+        {
+          "kind": "offer",
+          "quote": "We'd be happy to discuss more affordable or flexible options that may allow you to continue enjoying all that _The Economist_ has to offer."
+        },
+        {
+          "kind": "otherStore",
+          "quote": "Please get in touch with your Agent directly if you purchased a subscription through one of our subscription agents."
+        }
+      ]
+    },
+    {
+      "page": "grammarly",
+      "url": "https://support.grammarly.com/hc/en-us/articles/115000090172-How-to-cancel-a-Grammarly-subscription-",
+      "words": 247,
+      "sha256": "8687d5c86c53613f4739636b94c91bebe7447683da8971eb13535ba37cce3e3f",
+      "expected": [
+        {
+          "kind": "confirm",
+          "quote": "4. In the window that appears, click **Continue**."
+        },
+        {
+          "kind": "login",
+          "quote": "1. [Sign in to your account](https://www.grammarly.com/signin) and click the **Account** tab in the left sidebar."
+        },
+        {
+          "kind": "otherStore",
+          "quote": "- If you purchased a subscription from the App Store, see [Cancel a subscription from Apple](https://support.apple.com/en-us/HT202039)."
+        },
+        {
+          "kind": "survey",
+          "quote": "5. Choose a reason for cancellation, then click **Cancel Subscription**."
+        }
+      ]
+    },
+    {
+      "page": "hellofresh",
+      "url": "https://hellofresh.com/about/how-to-cancel-hellofresh-subscription",
+      "words": 568,
+      "sha256": "f6b0cf3aedad2ff72dfb9de1c837d3a7dc811ea0f88dc19d9de0480dcd8a5948",
+      "expected": [
+        {
+          "kind": "login",
+          "quote": "1. Log into your account."
+        },
+        {
+          "kind": "notice",
+          "quote": "Just be sure to pause/cancel by 11:59 pm PST 5 days prior to your next scheduled delivery so we can alert our suppliers."
+        },
+        {
+          "kind": "offer",
+          "quote": "Whether you'll be out of town or simply want a break from cooking, you can always pause your subscription and skip your weekly deliveries."
+        }
+      ]
+    },
+    {
+      "page": "nordvpn",
+      "url": "https://support.nordvpn.com/hc/en-us/articles/19556844985489-How-to-cancel-auto-renewal-for-your-NordVPN-subscription",
+      "words": 387,
+      "sha256": "90dcd40a6ab3dfa58cfd4bd04eb671baa5ff8be5afc61513a37276631d35d800",
+      "expected": [
+        {
+          "kind": "confirm",
+          "quote": "4. Select **cancel auto-renewal:**"
+        },
+        {
+          "kind": "login",
+          "quote": "1. Log in to your [Nord Account](https://my.nordaccount.com/)"
+        },
+        {
+          "kind": "otherStore",
+          "quote": "If your subscription was purchased via the **Google Play Store, Apple App Store**, or **Amazon App Store** and you wish to cancel it, follow the respective articles below:"
+        }
+      ]
+    },
+    {
+      "page": "paramount",
+      "url": "https://help.paramountplus.com/s/article/PD-How-can-I-cancel-my-Paramount-subscription",
+      "words": 701,
+      "sha256": "7925ad9674d6c0c30efa9b4008f6b0b86613594298e22e371d16ba2ee612f7f1",
+      "expected": [
+        {
+          "kind": "chat",
+          "quote": "If you wish to cancel your subscription and cannot log into your account, please visit our [Help Center homepage](https://help.paramountplus.com/s/) and click the blue chat bubble at the bottom of the screen and type \"Agent\"."
+        },
+        {
+          "kind": "confirm",
+          "quote": "6. Tap **Confirm**."
+        },
+        {
+          "kind": "login",
+          "quote": "and sign in with your Amazon username and password."
+        },
+        {
+          "kind": "otherStore",
+          "quote": "If you subscribed to Paramount+ on another billing platform, like the Apple App Store, Google Play, Amazon or Roku, you'll need to return to that platform to cancel your subscription using the steps below"
+        }
+      ]
+    },
+    {
+      "page": "puregymus",
+      "url": "https://puregym.com/us/faqs/how-do-i-cancel-my-membership",
+      "words": 121,
+      "sha256": "a4de1581d588ea1470d0179b9872c9a35f3d50422b84c7c87a6396f21d685bc1",
+      "expected": [
+        {
+          "kind": "chat",
+          "quote": "If you’re a member of Columbia, Tysons Corner or Springfield VA, please contac [us.member.services@puregym.com](mailto:us.member.services@puregym.com) to cancel."
+        },
+        {
+          "kind": "fee",
+          "quote": "If you are in a commitment (1-year obligation period) you may be required to pay a buy-out fee to cancel early."
+        },
+        {
+          "kind": "login",
+          "quote": "1. Head to your profile [here](https://puregym-us.exerp.site/login) and log in"
+        },
+        {
+          "kind": "minimumTerm",
+          "quote": "If you are in a commitment (1-year obligation period) you may be required to pay a buy-out fee to cancel early."
+        },
+        {
+          "kind": "notice",
+          "quote": "You must give at least 7 business days to cancel a monthly rolling membership."
+        }
+      ]
+    },
+    {
+      "page": "siriusxm",
+      "url": "https://siriusxm.com/help/manage-or-cancel-service",
+      "words": 1030,
+      "sha256": "627cc040966dbb47c800f6813d7c90722cc7eb96357b2ae2cea776d43398b8ca",
+      "expected": [
+        {
+          "kind": "confirm",
+          "quote": "- v. On the Review your order page, select Agree & Submit."
+        },
+        {
+          "kind": "login",
+          "quote": "Sign in to your Roku account, if prompted, then scroll down and select **manage your subscriptions.**"
+        },
+        {
+          "kind": "notice",
+          "quote": "If you don't cancel more than 24 hours before your renewal date, your subscription might renew."
+        },
+        {
+          "kind": "otherStore",
+          "quote": "If you are a T-Mobile postpaid wireless customer and are billed by T-Mobile for your SiriusXM subscription you must cancel your service directly with T-Mobile as follows:"
+        },
+        {
+          "kind": "survey",
+          "quote": "Locate the channel under **active subscriptions** then select **cancel subscription** and a **cancellation reason** to complete the process."
+        }
+      ]
+    },
+    {
+      "page": "virginmedia",
+      "url": "https://virginmedia.com/help/cancel-virgin-media",
+      "words": 1874,
+      "sha256": "270a2d0ef48829efb1797c9d6f9ef31145ef235f3a3bd62fd65274c476f94a68",
+      "expected": [
+        {
+          "kind": "dataLoss",
+          "quote": "If you keep other Virgin Media services, any discounts, offers or benefits linked to the cancelled service may no longer apply."
+        },
+        {
+          "kind": "fee",
+          "quote": "If you choose to cancel before your agreed minimum term ends (and not during the cooling off period), you may have to pay an early disconnection fee."
+        },
+        {
+          "kind": "minimumTerm",
+          "quote": "Your minimum term will normally be 24 months, but you can find out details specific to your contract in your Contract Information and Contract Summary forms."
+        },
+        {
+          "kind": "notice",
+          "quote": "Unless stated otherwise, you can cancel your service at any time by giving us 30 days’ notice."
+        },
+        {
+          "kind": "offer",
+          "quote": "If something has changed and your package no longer suits your needs, we might be able to find you a better one."
+        }
+      ]
+    },
+    {
+      "page": "washingtonpost",
+      "url": "https://helpcenter.washingtonpost.com/hc/en-us/articles/115004026387-How-to-cancel-your-Washington-Post-print-subscription",
+      "words": 52,
+      "sha256": "c7e7d7d8aa93d8aef6ebd2fee93941ded960ae7b0f33eb77d1caf04c0d4d1fe9",
+      "expected": [
+        {
+          "kind": "login",
+          "quote": "You may cancel your Washington Post home delivery, same day mail, or WP Weekly subscription at any time, by going into your [My Post](https://www.washingtonpost.com/my-post/account/subscription)account, click on 'Manage subscription', then click the \"Cancel my subscription\" link."
+        }
+      ]
+    },
+    {
+      "page": "xfinity",
+      "url": "https://xfinity.com/cancel",
+      "words": 225,
+      "sha256": "57f7c247c04dabb9d01f2a8b6b94b045a86c629f97ac354e527b4e3752998f96",
+      "expected": [
+        {
+          "kind": "offer",
+          "quote": "Learn how to [put your services on a temporary hold](https://comcastseasonal.com/)"
+        },
+        {
+          "kind": "phone",
+          "quote": "We’ll be sorry to see you go. Call us at 1-800-934-6489, schedule a call or [visit an Xfinity Store](https://www.xfinity.com/local/store-offers) to cancel your service."
+        }
+      ]
+    }
+  ]
+}
