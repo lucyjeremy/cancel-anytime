@@ -18,7 +18,7 @@
 ## Partner evidence
 
 - **Convex:** runs, scheduled charges, races, public ledger, rate limits, site hosting (`convex/runs.ts`, `convex/races.ts`, `convex/office.ts`, `convex/convex.config.ts`)
-- **Firecrawl:** reads a cancellation page into text for the rule engine; needs `FIRECRAWL_API_KEY` on the deployment, and pasting text works without it (`convex/levels.ts`)
+- **Firecrawl:** reads a cancellation page into text for the rule engine; works without a key up to a daily cap, and `FIRECRAWL_API_KEY` lifts it (`convex/levels.ts`)
 - **Sentry:** browser error capture and performance tracing, off until `VITE_SENTRY_DSN` is set (`src/main.tsx`)
 
 ## Log
@@ -35,4 +35,4 @@ Convex deployment.
 Deployed to Convex with static hosting and played the live site in a browser: a win, a server charge, a
 pasted policy, a two-person race, and a keyboard-only run (`tests/e2e/play.mjs`). The live race showed the
 first step for a moment before the countdown, so pages now sync with the server clock before a run starts
-(`src/util.ts`, `src/Run.tsx`). Reading links through Firecrawl is not switched on yet.
+(`src/util.ts`, `src/Run.tsx`).

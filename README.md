@@ -45,7 +45,8 @@ npx convex dev        # terminal 1: signs you in and creates a dev deployment
 npm run dev           # terminal 2
 ```
 
-Links need a Firecrawl key: `npx convex env set FIRECRAWL_API_KEY`. Without one, pasting text still works.
+Reading links works without a Firecrawl key, up to a small daily cap. For more, set one with
+`npx convex env set FIRECRAWL_API_KEY`. Pasting text always works.
 
 ```bash
 npm test              # rules, runs, races and levels on convex-test

@@ -128,9 +128,12 @@ describe("making a level", () => {
     expect(await t.query(api.levels.get, { slug })).toMatchObject({ name: "example.com", source: "url" });
   });
 
-  test("without a key, says to paste instead", async () => {
+  test("works without a key, and says to paste once the daily cap is hit", async () => {
     vi.stubEnv("FIRECRAWL_API_KEY", "");
+    const fetch = vi.fn(async (_url: string, _init: RequestInit) => new Response("{}", { status: 429 }));
+    vi.stubGlobal("fetch", fetch);
     await expect(backend().action(api.levels.fromUrl, { url: "example.com" })).rejects.toThrow("Paste");
+    expect(fetch.mock.calls[0][1].headers).not.toHaveProperty("Authorization");
   });
 
   test.each(["http://localhost", "http://127.0.0.1", "https://[::1]", "ftp://a.com", "https://a:b@c.com", "https://a.com:8080", "db.internal", "nonsense"])(

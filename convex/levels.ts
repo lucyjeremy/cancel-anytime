@@ -96,16 +96,20 @@ export const fromUrl = action({
   args: { url: v.string() },
   handler: async (ctx, args): Promise<string> => {
     const url = cleanUrl(args.url);
-    const key = process.env.FIRECRAWL_API_KEY;
-    if (!key) throw new ConvexError("Reading links is switched off here. Paste the page's text instead.");
     const known = await ctx.runMutation(internal.levels.begin, { url: url.href });
     if (known) return known;
 
+    // Firecrawl reads pages without a key up to a small daily cap. A key lifts it.
+    const key = process.env.FIRECRAWL_API_KEY;
     const response = await fetch("https://api.firecrawl.dev/v2/scrape", {
       method: "POST",
-      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", ...(key && { Authorization: `Bearer ${key}` }) },
       body: JSON.stringify({ url: url.href, formats: ["markdown"], onlyMainContent: true, timeout: 30_000 }),
     }).catch(() => null);
+    if (response?.status === 429) {
+      console.error("firecrawl limit reached", { keyed: !!key });
+      throw new ConvexError("We've read all the pages we can for now. Paste the text instead.");
+    }
     const body = response?.ok ? await response.json().catch(() => null) : null;
     const text = body?.data?.markdown;
     const status = body?.data?.metadata?.statusCode ?? 200;
