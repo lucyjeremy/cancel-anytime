@@ -8,17 +8,18 @@
 - **Frontend:** Convex static hosting
 - **Convex deployment:** https://usable-ocelot-345.convex.cloud
 - **Components:** @convex-dev/static-hosting, @convex-dev/rate-limiter
-- **Partner stack:** convex, firecrawl, sentry
+- **Partner stack:** convex, firecrawl, assemblyai, sentry
 - **Convex features:** schema, indexes, queries, mutations, actions, Node actions, scheduled functions, crons, file storage, realtime queries
 - **Auth:** none
-- **AI models:** none
+- **AI models:** universal-3-5-pro (AssemblyAI speech to text) and AssemblyAI text to speech. No model decides anything in the game.
 - **Started:** 2026-12-31T12:34:45Z
-- **Last updated:** 2026-12-31T16:02:32Z
+- **Last updated:** 2026-12-31T16:25:20Z
 
 ## Partner evidence
 
 - **Convex:** runs, scheduled charges, races, public ledger, rate limits, site hosting (`convex/runs.ts`, `convex/races.ts`, `convex/office.ts`, `convex/convex.config.ts`)
 - **Firecrawl:** finds a company's own cancellation page by name, reads it, and rereads five featured pages daily; works without a key up to a daily cap, and `FIRECRAWL_API_KEY` lifts it (`convex/levels.ts`, `convex/lib/pick.ts`, `convex/crons.ts`)
+- **AssemblyAI:** transcribes what players say to Greg, on the server, and speaks his lines; live since 2026-12-31 (`convex/voice.ts`, `src/mic.ts`, `src/Greg.tsx`)
 - **Sentry:** browser errors, page reads that fail, and a span per answer, off until `VITE_SENTRY_DSN` is set (`src/main.tsx`, `src/Run.tsx`, `src/Home.tsx`)
 
 ## Log
@@ -67,3 +68,10 @@ allowance without a key, so reading new pages was down for the rest of the day.
 seconds after the start, and the browser reported showing the bill 5 seconds later. The browser now sends that
 report itself (`public/sw.js`, `bells.shown`), so a bill that was sent but never shown can be told apart. If the
 whole browser is closed, the bill waits up to a day for it to open again (`convex/bill.ts`).
+
+### 2026-12-31 - 3eead72
+Greg can hear. AssemblyAI's key went in, his 14 lines were recorded with its text-to-speech (`voice.recordGreg`), and
+players can start with their voice. Before he heard anything we committed 40 lines and the verdict each should
+get: 37 came out as expected, all ten yeses were caught and nobody was renewed by mistake. A spoken answer comes
+back in about 0.25 seconds (`docs/voice.md`). Testing also found that "I don't want to stay" counted as staying,
+which is fixed (`convex/lib/greg.ts`).
