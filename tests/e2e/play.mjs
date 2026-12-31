@@ -2,7 +2,7 @@
  * Plays the game in a real browser against the real convex/ functions.
  *   npm run e2e                         needs Playwright and a Chromium
  *   LIVE=https://… npm run e2e          plays a deployed copy instead
- * Screenshots land in $SHOTS when it is set.
+ * Screenshots land in $SHOTS when it is set. ONLY="out loud" plays just the scenarios with that in their name.
  */
 import { spawn, execFileSync } from "node:child_process";
 import { createRequire } from "node:module";
@@ -216,7 +216,9 @@ try {
         await page.mouse.up();
       };
       await talk();
-      await page.getByText("Greg heard “yes”. That renews your plan.").waitFor();
+      await page.getByText("Greg heard “yes”. That renews your plan.").waitFor({ timeout: 8000 }).catch(async (error) => {
+        throw new Error(`${error.message}\nThe page said:\n${await page.locator("main").innerText()}`);
+      });
       await snap(page, "desk-said-yes");
       await talk();
       await page.getByText("Step 3 of").waitFor();
@@ -242,6 +244,7 @@ try {
       await page.keyboard.up(" ");
     },
   };
+  for (const name of Object.keys(flows)) if (!name.includes(process.env.ONLY ?? "")) delete flows[name];
   const results = await Promise.allSettled(Object.values(flows).map((run) => run()));
   results.forEach((r, i) => {
     console.log(r.status === "fulfilled" ? "ok  " : "FAIL", Object.keys(flows)[i]);

@@ -27,7 +27,9 @@ export function Play({ run, view, after }: { run: Id<"runs">; view: View; after?
   const offset = useOffset();
   const now = useNow(offset, view.status === "running");
   const waitingSince = useConvexConnectionState().timeOfOldestInflightRequest;
-  const [back, setBack] = useState(false);
+  // Which mistake the note is about. It waits for that mistake to arrive, so it never names the old step.
+  const [mistake, setMistake] = useState(0);
+  const back = mistake > 0 && view.wrong === mistake;
   const [slip, setSlip] = useState(-1);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -81,7 +83,7 @@ export function Play({ run, view, after }: { run: Id<"runs">; view: View; after?
       });
       if (result === "back") sound.stamp();
       if (result === "through") sound.paper();
-      if (result !== "ignored") setBack(result === "back");
+      if (result !== "ignored") setMistake(result === "back" ? view.wrong + 1 : 0);
     } catch (e) {
       setError(message(e));
     }
@@ -122,7 +124,7 @@ export function Play({ run, view, after }: { run: Id<"runs">; view: View; after?
           )}
         </div>
         {gate.kind === "call"
-          ? <Call key={`${view.step}-${view.wrong}`} run={run} step={view.step} question={gate.title} heard={view.heard} back={() => setBack(true)} />
+          ? <Call key={`${view.step}-${view.wrong}`} run={run} step={view.step} question={gate.title} heard={view.heard} back={() => setMistake(view.wrong + 1)} />
           : <GateBody key={`${view.step}-${view.wrong}`} gate={gate} run={run} holdAt={view.holdAt} now={now} busy={busy} answer={answer} />}
         {gate.trick === "slip" && slip !== view.step && <Slip shut={() => setSlip(view.step)} keep={() => answer("keep")} busy={busy} />}
         {gate.quote

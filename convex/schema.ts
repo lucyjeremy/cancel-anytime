@@ -75,6 +75,13 @@ export default defineSchema({
   /** Where to send the bill for one run, kept only until that run ends. */
   bells: defineTable({ run: v.id("runs"), endpoint: v.string(), p256dh: v.string(), auth: v.string() }).index("by_run", ["run"]),
 
+  /** Which pages a company search led to, so asking again is instant and costs nothing. */
+  searches: defineTable({
+    name: v.string(),
+    found: v.array(v.object({ url: v.string(), site: v.string(), title: v.string() })),
+    at: v.number(),
+  }).index("by_name", ["name"]),
+
   /** Greg's lines, spoken once by AssemblyAI and kept. */
   clips: defineTable({ text: v.string(), file: v.id("_storage") }).index("by_text", ["text"]),
 

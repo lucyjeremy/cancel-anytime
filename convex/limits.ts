@@ -1,5 +1,5 @@
 import { ConvexError } from "convex/values";
-import { HOUR, MINUTE, RateLimiter } from "@convex-dev/rate-limiter";
+import { DAY, HOUR, MINUTE, RateLimiter } from "@convex-dev/rate-limiter";
 import { components } from "./_generated/api";
 import type { MutationCtx } from "./_generated/server";
 
@@ -19,8 +19,9 @@ const limits = new RateLimiter(components.rateLimiter, {
   listenEach: { kind: "token bucket", rate: 20, period: MINUTE, capacity: 20 },
   bell: { kind: "token bucket", rate: 300, period: MINUTE, capacity: 300, shards: 6 },
   bellEach: { kind: "token bucket", rate: 20, period: MINUTE, capacity: 20 },
-  find: { kind: "token bucket", rate: 60, period: HOUR, capacity: 30 },
-  findEach: { kind: "token bucket", rate: 12, period: HOUR, capacity: 8 },
+  // Searches cost Firecrawl credits, and those are counted by the month.
+  search: { kind: "token bucket", rate: 480, period: DAY, capacity: 150 },
+  searchEach: { kind: "token bucket", rate: 40, period: DAY, capacity: 15 },
   readUrlEach: { kind: "token bucket", rate: 10, period: HOUR, capacity: 6 },
 });
 
@@ -29,7 +30,7 @@ const BUSY = {
   readText: "That's a lot of paperwork. Try again in a minute.",
   listen: "Greg's line is jammed. Type it instead.",
   bell: "Too many bells ringing. Try again in a minute.",
-  find: "Too many searches at once. Paste a link instead, or try later.",
+  search: "Too many searches at once. Paste a link instead, or try later.",
   readUrl: "Too many pages at once. Paste the text instead, or try later.",
 };
 

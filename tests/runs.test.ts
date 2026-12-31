@@ -369,8 +369,23 @@ describe("making a level", () => {
       { url: "https://help.acme.com/cancel-your-plan", site: "help.acme.com", title: "Cancel your plan" },
     ]);
     expect(fetch.mock.calls[0][0]).toBe("https://api.firecrawl.dev/v2/search");
+    // Asked again, it answers from its own notes.
+    expect(await t.action(api.levels.find, { name: "ACME" })).toHaveLength(1);
+    expect(fetch).toHaveBeenCalledTimes(1);
     vi.stubGlobal("fetch", async () => new Response("", { status: 500 }));
-    await expect(t.action(api.levels.find, { name: "Acme" })).rejects.toThrow("Paste");
+    await expect(t.action(api.levels.find, { name: "Other" })).rejects.toThrow("Paste");
+  });
+
+  test("looks on the company's own site when blogs fill the first search", async () => {
+    const asked: string[] = [];
+    vi.stubGlobal("fetch", async (_url: string, init: RequestInit) => {
+      asked.push(JSON.parse(init.body as string).query);
+      return Response.json({ data: { web: asked.length === 1
+        ? [{ url: "https://howtocancel.blog/acme", title: "How to cancel Acme" }]
+        : [{ url: "https://faq.acme.com/1", title: "How do I cancel?" }] } });
+    });
+    expect(await backend().action(api.levels.find, { name: "Acme" })).toMatchObject([{ site: "faq.acme.com" }]);
+    expect(asked[1]).toMatch(/^site:acme\.com /);
   });
 
   test("daily readings: same page counts up, a changed page keeps both, a failed one keeps the last", async () => {

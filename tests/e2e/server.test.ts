@@ -19,7 +19,9 @@ globalThis.fetch = async (url, init) => {
   const body = Buffer.from(init!.body as ArrayBuffer);
   const wav = body.subarray(body.indexOf("RIFF"));
   const seconds = wav.readUInt32LE(40) / 32_000;
-  const peak = Math.max(...Array.from({ length: 4000 }, (_, i) => Math.abs(wav.readInt16LE(44 + i * 2))));
+  // The browser's pretend microphone beeps now and then, so listen to all of it, not just the start.
+  let peak = 0;
+  for (let at = 44; at + 1 < wav.length; at += 2) peak = Math.max(peak, Math.abs(wav.readInt16LE(at)));
   if (wav.readUInt32LE(24) !== 16_000 || seconds < 0.5 || seconds > 5.1 || peak < 50) return new Response("bad audio", { status: 400 });
   const text = LINES[calls++ % LINES.length];
   return Response.json({ text, words: text.split(" ").map((w) => ({ text: w, confidence: 0.97 })), audio_duration_ms: seconds * 1000 });

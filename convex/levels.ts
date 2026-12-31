@@ -3,7 +3,7 @@ import { action, internalAction, internalMutation, mutation, query, type QueryCt
 import { internal } from "./_generated/api";
 import { spend } from "./limits";
 import { FEATURED } from "./lib/featured";
-import { pick, type Found } from "./lib/pick";
+import { ownSite, pick, plain, saysCancel, type Found, type Result } from "./lib/pick";
 import { counted, readPolicy, RULES_VERSION, type Hoop } from "./lib/policy";
 import { samples, type Level } from "./lib/samples";
 import { hoop } from "./schema";
@@ -167,18 +167,64 @@ export const find = action({
   handler: async (ctx, args): Promise<Found[]> => {
     const name = args.name.trim().slice(0, 60);
     if (name.length < 2) throw new ConvexError("Type the name of a company.");
-    await ctx.runMutation(internal.levels.beginFind, {});
-    const response = await firecrawl("search", { query: `${name} how to cancel subscription or membership`, limit: 10, sources: [{ type: "web" }] });
-    const body = response?.ok ? await response.json().catch(() => null) : null;
-    if (!Array.isArray(body?.data?.web)) {
-      console.error("firecrawl search failed", { http: response?.status });
-      throw new ConvexError("The search didn't work. Paste a link or the text instead.");
+    const known = await ctx.runMutation(internal.levels.beginFind, { name: plain(name) });
+    if (known) return known;
+    const wide = await search(`${name} how to cancel subscription or membership`);
+    let found = pick(name, wide);
+    if (!found.some(saysCancel)) {
+      // "How to cancel" blogs can fill the first page, so ask again on the company's own site.
+      const own = await search(`site:${ownSite(name, wide)} cancel membership`).catch((error) => {
+        if (!found.length) throw error;
+        return null;
+      });
+      // The second look failed, so use the first one's answer but don't keep it.
+      if (!own) return found;
+      found = pick(name, [...wide, ...own]);
     }
-    return pick(name, body.data.web);
+    await ctx.runMutation(internal.levels.endFind, { name: plain(name), found });
+    return found;
   },
 });
 
-export const beginFind = internalMutation({ args: {}, handler: (ctx) => spend(ctx, "find") });
+async function search(query: string): Promise<Result[]> {
+  const response = await firecrawl("search", { query, limit: 10, sources: [{ type: "web" }] });
+  const body = response?.ok ? await response.json().catch(() => null) : null;
+  if (!body?.success && !Array.isArray(body?.data?.web)) {
+    console.error("firecrawl search failed", { http: response?.status });
+    throw new ConvexError("The search didn't work. Paste a link or the text instead.");
+  }
+  return body.data?.web ?? [];
+}
+
+export const beginFind = internalMutation({
+  args: { name: v.string() },
+  handler: async (ctx, { name }): Promise<Found[] | null> => {
+    const last = await ctx.db.query("searches").withIndex("by_name", (q) => q.eq("name", name)).order("desc").first();
+    // An empty answer is worth asking again sooner.
+    if (last && Date.now() - last.at < (last.found.length ? CACHE_MS : CACHE_MS / 7)) return last.found;
+    await spend(ctx, "search");
+    return null;
+  },
+});
+
+/** Run by hand after changing how pages are picked, so old answers aren't kept. */
+export const forgetSearches = internalMutation({
+  args: {},
+  handler: async (ctx) => {
+    const rows = await ctx.db.query("searches").take(1000);
+    for (const row of rows) await ctx.db.delete(row._id);
+    return rows.length;
+  },
+});
+
+export const endFind = internalMutation({
+  args: { name: v.string(), found: v.array(v.object({ url: v.string(), site: v.string(), title: v.string() })) },
+  handler: async (ctx, args) => {
+    const last = await ctx.db.query("searches").withIndex("by_name", (q) => q.eq("name", args.name)).order("desc").first();
+    if (last) await ctx.db.patch(last._id, { found: args.found, at: Date.now() });
+    else await ctx.db.insert("searches", { ...args, at: Date.now() });
+  },
+});
 
 export const fromUrl = action({
   args: { url: v.string() },

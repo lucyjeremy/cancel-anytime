@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** universal-3-5-pro (AssemblyAI speech to text) and AssemblyAI text to speech. No model decides anything in the game.
 - **Started:** 2026-12-31T12:34:45Z
-- **Last updated:** 2026-12-31T16:46:53Z
+- **Last updated:** 2026-12-31T17:14:44Z
 
 ## Partner evidence
 
@@ -81,3 +81,13 @@ Made a 58-second video from the live site: a spoken "yes" that renews the plan, 
 a real company's page and a two-phone race. The player's voice and Greg's are synthetic, and the call went
 through AssemblyAI for real. Recording it showed the start button sliding when Greg's speech bubble grew, now
 fixed (`src/style.css`). Players can also switch to the microphone in the middle of a call (`src/Greg.tsx`).
+
+### 2026-12-31 - 129a8b4
+Firecrawl's key is in. Looking up companies by name on the live site showed how often it came back empty, so the
+search now looks a second time on the company's own site, understands "deactivate", skips blogs, sign-in screens
+and forum threads, and remembers its answers for a week (`convex/lib/pick.ts`, `convex/levels.ts`). Sky, Shopify,
+Instacart and BarkBox went from nothing to their own page. Planet Fitness and Equinox still
+find nothing: their rules sit inside general FAQs, where ours would quote the wrong sentence.
+
+Read the five front-page companies by eye against the rules and left out three wrong findings. Then froze the
+rules and tried 11 companies they had never met: 32 of 45 hoops found, 4 wrong (`docs/accuracy.md`).

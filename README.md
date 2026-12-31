@@ -52,8 +52,8 @@ caught all ten yeses. [How we measured](docs/voice.md).
 each with its sentence, plus one closing button marked as ours. Signing in isn't counted against anyone. If
 nothing is in the way, it says so: *They let you go.* Fake endings and pop-ups are kept for the made-up companies.
 
-**No AI reads the pages, and we measured how wrong the rules are.** On 14 pages they had never seen, they found
-37 of 55 hoops and got 9 wrong. [Method and every mistake](docs/accuracy.md).
+**No AI reads the pages, and we measured how wrong the rules are.** On 11 pages they had never seen, they found
+32 of 45 hoops and got 4 wrong. [Method and every mistake](docs/accuracy.md).
 
 ## Are the tactics real?
 
