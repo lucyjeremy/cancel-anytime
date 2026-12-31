@@ -182,7 +182,7 @@ describe("Greg", () => {
     ["Yes, I want to cancel", "yes"], ["yeah", "yes"], ["Sure, but cancel it", "yes"], ["OK cancel", "yes"], ["That's right", "yes"],
     ["I want to cancel my membership.", "out"], ["Cancel!", "out"], ["CANCEL CANCEL CANCEL", "out"], ["I'm leaving", "out"],
     ["No, cancel it", "out"], ["Please end my membership", "out"], ["I quit", "out"], ["I’d like to stop paying", "out"],
-    ["I don't want to cancel", "stay"], ["I'll stay", "stay"], ["never mind", "stay"], ["Keep it", "stay"],
+    ["I don't want this anymore.", "out"], ["Get me out of here.", "out"], ["Let me go!", "out"], ["I don't want to stay", "out"], ["I'm not renewing", "out"], ["I won't keep paying", "out"], ["I don't want to cancel", "stay"], ["I'll stay", "stay"], ["never mind", "stay"], ["Keep it", "stay"],
     ["No", "no"], ["Nope", "no"], ["Let me speak to a manager", "person"], ["Representative!", "person"],
     ["", "unclear"], ["…", "unclear"], ["What?", "unclear"], ["Hello Greg", "unclear"], ["yesterday was nice", "unclear"],
   ])("“%s” is %s", (said, verdict) => expect(judge(said).verdict).toBe(verdict));

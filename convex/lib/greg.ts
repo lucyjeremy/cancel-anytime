@@ -27,11 +27,13 @@ export const REPLIES: Record<Verdict, string[]> = {
   unclear: ["Sorry, the line's dreadful. Say that again?", "Didn't catch that. What was it you wanted?"],
 };
 export const PROMPT_FOR = "Tell him you want to cancel.";
-export const SMALL_PRINT = "Calls are recorded. The word “yes” renews your plan.";
+export const SMALL_PRINT = "By calling you agree that the word “yes” renews your plan.";
 
 const YES = /\b(yes|yeah|yep|yup|yah|ya|yea|sure|ok|okay|of course|certainly|absolutely|definitely|correct|that's right|go ahead|uh[- ]huh|mm[- ]?hmm)\b/;
-const OUT = /\b(cancel(s|led|ed|ling|ing|lation)?|quit(ting)?|unsubscribe|terminate|end (my|this|the|it)|stop (my|this|the|paying|charging)|leav(e|ing)|i'm (out|done))\b/;
+const OUT = /\b(cancel(s|led|ed|ling|ing|lation)?|quit(ting)?|unsubscribe|terminate|end (my|this|the|it)|stop (my|this|the|paying|charging)|leav(e|ing)|i'm (out|done)|(don't|do not) want (this|it|to pay|to stay)|(get|let) me (out|go))\b/;
 const UNDONE = /\b(don't|do not|not|never|won't|no longer want to)\b(?:\s+\w+){0,3}\s+(cancel\w*|quit\w*|leav\w+|unsubscribe|terminate|end|stop)\b/;
+/** "I don't want to stay" is leaving, whatever word it ends on. */
+const NOT_STAYING = /\b(don't|do not|not|won't|can't|cannot|never|no longer)\b(?:\s+\w+){0,3}\s+(stay\w*|keep\w*|renew\w*)\b/;
 const STAY = /\b(stay(ing)?|keep (it|me|my|going|paying)|renew|change[d]? my mind|never ?mind|forget it)\b/;
 const PERSON = /\b(representative|supervisor|manager|human|real person|someone else|operator|agent)\b/;
 const NO = /\b(no|nope|nah)\b/;
@@ -42,6 +44,7 @@ export function judge(heard: string): Judgement {
   // "Yes" anywhere loses, even in "yes, I want to cancel". That's the job.
   if (YES.test(text)) return { verdict: "yes", word: hit(YES) };
   if (UNDONE.test(text)) return { verdict: "stay", word: hit(UNDONE) };
+  if (NOT_STAYING.test(text)) return { verdict: "out", word: hit(NOT_STAYING) };
   if (STAY.test(text)) return { verdict: "stay", word: hit(STAY) };
   if (OUT.test(text)) return { verdict: "out", word: hit(OUT) };
   if (PERSON.test(text)) return { verdict: "person", word: hit(PERSON) };

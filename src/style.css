@@ -145,6 +145,9 @@ form { display: grid; gap: 1.1rem; }
 .bubbles p { padding: .8rem 1rem; }
 .says { background: var(--white); border: 2px solid var(--ink); font-size: 1.35rem; line-height: 1.3; font-weight: 700; justify-self: start; }
 .you { background: var(--canary); font: 1.1rem/1.4 var(--type); justify-self: end; overflow-wrap: anywhere; }
+.gloat { grid-template-columns: 5.5rem 1fr; margin-top: 1rem; align-items: center; }
+.gloat .badge { width: 5.5rem; }
+.gloat .says { font-size: 1.1rem; padding: .7rem .9rem; }
 .reply { grid-template-columns: 1fr auto; align-items: end; gap: .75rem; }
 .talk { min-height: 6rem; border: 2px solid var(--ink); background: var(--canary); font-size: 1.3rem; font-weight: 750; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; }
 .talk.recording { background: var(--red); color: #fff; border-color: var(--red); }

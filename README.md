@@ -11,8 +11,8 @@ Play it: **https://usable-ocelot-345.convex.site** (pretend money, no sign-up)
 
 1. Press **Start cancelling**, then **Prove it**, and close the tab. A minute later the bill arrives as a
    notification. If your browser won't allow that, come back to the front page and it's waiting there.
-2. Play it properly. When Greg from Retention asks "You're calling about your membership, yeah?", answer him.
-   If you say yes, you've renewed.
+2. Start again with your voice. When Greg from Retention asks "You're calling about your membership, yeah?",
+   answer him out loud. If you say yes, you've renewed.
 3. When it stamps **CANCELLED**, look at the clock.
 4. Type a company you pay for. It finds that company's own cancellation page and turns it into a level.
 5. Open a race link in two tabs.
@@ -23,11 +23,10 @@ Play it: **https://usable-ocelot-345.convex.site** (pretend money, no sign-up)
 | --- | --- | --- | --- |
 | **Convex** | Books the charge as a scheduled function the moment you join. Judges every step, runs live races, counts, rereads pages daily, serves the site | There is no game. The joke is that the server doesn't need you there | `convex/runs.ts`, `convex/races.ts`, `convex/crons.ts` |
 | **Firecrawl** | Finds a company's cancellation page by name, reads it, and rereads the featured ones every day | Only made-up companies are left | `convex/levels.ts`, `convex/lib/pick.ts` |
-| **AssemblyAI** | Hears what you say to Greg, on the server | You type to Greg instead | `convex/voice.ts` |
+| **AssemblyAI** | Hears what you say to Greg, on the server, in about a quarter of a second. Also gives Greg his voice | You type to a mumbling Greg instead | `convex/voice.ts` |
 | **Sentry** | Browser errors, page reads that fail, and how long each answer takes | We find out later | `src/main.tsx`, `src/Run.tsx` |
 
-AssemblyAI and Sentry each need a key and stay out of the way until they have one. [hackathon.md](hackathon.md)
-says what is switched on.
+Sentry needs a key and stays out of the way until it has one. [hackathon.md](hackathon.md) says what is switched on.
 
 ## How it works
 
@@ -42,7 +41,8 @@ right 60% of the time.
 
 **Greg is a word list.** `convex/lib/greg.ts` looks for "yes" and its friends, and any of them renews you, even
 in "yes, I want to cancel". Spoken and typed answers go through the same function. If AssemblyAI is less than 80%
-sure it heard a yes, it doesn't count. Recordings aren't stored.
+sure it heard a yes, it doesn't count. Recordings aren't stored. He judged 37 of 40 spoken lines as expected and
+caught all ten yeses. [How we measured](docs/voice.md).
 
 **Real companies are treated fairly.** A level built from a real page contains only steps that page describes,
 each with its sentence, plus one closing button marked as ours. Signing in isn't counted against anyone. If

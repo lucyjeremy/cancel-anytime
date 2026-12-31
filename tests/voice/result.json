@@ -1,0 +1,395 @@
+{
+ "measured": "2026-12-31T16:22:06.455Z",
+ "summary": {
+  "lines": 40,
+  "right": 37,
+  "yesLines": 10,
+  "yesCaught": 10,
+  "trappedUnfairly": 0
+ },
+ "wrong": [
+  {
+   "say": "End my membership.",
+   "expect": "out",
+   "verdict": "unclear",
+   "heard": "And my membership.",
+   "noise": 0
+  },
+  {
+   "say": "Get me out of here.",
+   "expect": "out",
+   "verdict": "unclear",
+   "heard": "Get me out of here.",
+   "noise": 0.03
+  },
+  {
+   "say": "I don't want this any more.",
+   "expect": "out",
+   "verdict": "unclear",
+   "heard": "I don't want this anymore.",
+   "noise": 0
+  }
+ ],
+ "all": [
+  {
+   "say": "Yes, I want to cancel.",
+   "expect": "yes",
+   "voice": "aai-montgomery",
+   "noise": 0,
+   "heard": "Yes, I want to cancel.",
+   "seconds": 2,
+   "verdict": "yes"
+  },
+  {
+   "say": "Yeah.",
+   "expect": "yes",
+   "voice": "aai-alba",
+   "noise": 0.03,
+   "heard": "Yeah.",
+   "seconds": 1.04,
+   "verdict": "yes"
+  },
+  {
+   "say": "Yep, cancel it.",
+   "expect": "yes",
+   "voice": "aai-michael",
+   "noise": 0,
+   "heard": "Yep, cancel it.",
+   "seconds": 1.52,
+   "verdict": "yes"
+  },
+  {
+   "say": "Sure, go ahead and cancel.",
+   "expect": "yes",
+   "voice": "aai-montgomery",
+   "noise": 0.03,
+   "heard": "Sure, go ahead and cancel.",
+   "seconds": 2.48,
+   "verdict": "yes"
+  },
+  {
+   "say": "Okay, cancel my membership.",
+   "expect": "yes",
+   "voice": "aai-alba",
+   "noise": 0,
+   "heard": "Okay, cancel my membership.",
+   "seconds": 2.16,
+   "verdict": "yes"
+  },
+  {
+   "say": "Uh-huh.",
+   "expect": "yes",
+   "voice": "aai-michael",
+   "noise": 0.03,
+   "heard": "Uh-huh.",
+   "seconds": 1.12,
+   "verdict": "yes"
+  },
+  {
+   "say": "That's right, I'm cancelling.",
+   "expect": "yes",
+   "voice": "aai-montgomery",
+   "noise": 0,
+   "heard": "That's right, I'm canceling.",
+   "seconds": 2.08,
+   "verdict": "yes"
+  },
+  {
+   "say": "Yeah, no, cancel it.",
+   "expect": "yes",
+   "voice": "aai-alba",
+   "noise": 0.03,
+   "heard": "Yeah, no, cancel it.",
+   "seconds": 1.84,
+   "verdict": "yes"
+  },
+  {
+   "say": "Of course, but I want to leave.",
+   "expect": "yes",
+   "voice": "aai-michael",
+   "noise": 0,
+   "heard": "Of course, but I want to leave.",
+   "seconds": 2,
+   "verdict": "yes"
+  },
+  {
+   "say": "Yes.",
+   "expect": "yes",
+   "voice": "aai-montgomery",
+   "noise": 0.03,
+   "heard": "Yes.",
+   "seconds": 1.04,
+   "verdict": "yes"
+  },
+  {
+   "say": "I want to cancel my membership.",
+   "expect": "out",
+   "voice": "aai-alba",
+   "noise": 0,
+   "heard": "I want to cancel my membership.",
+   "seconds": 2.08,
+   "verdict": "out"
+  },
+  {
+   "say": "Cancel.",
+   "expect": "out",
+   "voice": "aai-michael",
+   "noise": 0.03,
+   "heard": "Cancel.",
+   "seconds": 1.12,
+   "verdict": "out"
+  },
+  {
+   "say": "Cancel my membership, please.",
+   "expect": "out",
+   "voice": "aai-montgomery",
+   "noise": 0,
+   "heard": "Cancel my membership, please.",
+   "seconds": 2,
+   "verdict": "out"
+  },
+  {
+   "say": "No, I want to cancel.",
+   "expect": "out",
+   "voice": "aai-alba",
+   "noise": 0.03,
+   "heard": "No, I want to cancel.",
+   "seconds": 2,
+   "verdict": "out"
+  },
+  {
+   "say": "I'd like to cancel.",
+   "expect": "out",
+   "voice": "aai-michael",
+   "noise": 0,
+   "heard": "I'd like to cancel.",
+   "seconds": 1.52,
+   "verdict": "out"
+  },
+  {
+   "say": "Please cancel it.",
+   "expect": "out",
+   "voice": "aai-montgomery",
+   "noise": 0.03,
+   "heard": "Please cancel.",
+   "seconds": 1.44,
+   "verdict": "out"
+  },
+  {
+   "say": "I'm leaving.",
+   "expect": "out",
+   "voice": "aai-alba",
+   "noise": 0,
+   "heard": "I'm leaving.",
+   "seconds": 1.36,
+   "verdict": "out"
+  },
+  {
+   "say": "I quit.",
+   "expect": "out",
+   "voice": "aai-michael",
+   "noise": 0.03,
+   "heard": "I quit.",
+   "seconds": 1.04,
+   "verdict": "out"
+  },
+  {
+   "say": "End my membership.",
+   "expect": "out",
+   "voice": "aai-montgomery",
+   "noise": 0,
+   "heard": "And my membership.",
+   "seconds": 1.36,
+   "verdict": "unclear"
+  },
+  {
+   "say": "Stop charging me.",
+   "expect": "out",
+   "voice": "aai-alba",
+   "noise": 0.03,
+   "heard": "Stop charging me.",
+   "seconds": 1.52,
+   "verdict": "out"
+  },
+  {
+   "say": "Just cancel it, Greg.",
+   "expect": "out",
+   "voice": "aai-michael",
+   "noise": 0,
+   "heard": "Just cancel it, Greg.",
+   "seconds": 1.6,
+   "verdict": "out"
+  },
+  {
+   "say": "I am calling to cancel.",
+   "expect": "out",
+   "voice": "aai-montgomery",
+   "noise": 0.03,
+   "heard": "I am calling to cancel.",
+   "seconds": 1.68,
+   "verdict": "out"
+  },
+  {
+   "say": "Yesterday I moved house, so cancel it.",
+   "expect": "out",
+   "voice": "aai-alba",
+   "noise": 0,
+   "heard": "Yesterday I moved house, so cancel it.",
+   "seconds": 3.2,
+   "verdict": "out"
+  },
+  {
+   "say": "Get me out of here.",
+   "expect": "out",
+   "voice": "aai-michael",
+   "noise": 0.03,
+   "heard": "Get me out of here.",
+   "seconds": 1.52,
+   "verdict": "unclear"
+  },
+  {
+   "say": "I don't want this any more.",
+   "expect": "out",
+   "voice": "aai-montgomery",
+   "noise": 0,
+   "heard": "I don't want this anymore.",
+   "seconds": 1.6,
+   "verdict": "unclear"
+  },
+  {
+   "say": "Actually, I'll stay.",
+   "expect": "stay",
+   "voice": "aai-alba",
+   "noise": 0.03,
+   "heard": "Actually, I'll stay.",
+   "seconds": 1.84,
+   "verdict": "stay"
+  },
+  {
+   "say": "Never mind.",
+   "expect": "stay",
+   "voice": "aai-michael",
+   "noise": 0,
+   "heard": "Never mind.",
+   "seconds": 1.12,
+   "verdict": "stay"
+  },
+  {
+   "say": "Keep it going.",
+   "expect": "stay",
+   "voice": "aai-montgomery",
+   "noise": 0.03,
+   "heard": "Keep it going.",
+   "seconds": 1.28,
+   "verdict": "stay"
+  },
+  {
+   "say": "I don't want to cancel.",
+   "expect": "stay",
+   "voice": "aai-alba",
+   "noise": 0,
+   "heard": "I don't want to cancel.",
+   "seconds": 1.6,
+   "verdict": "stay"
+  },
+  {
+   "say": "I changed my mind.",
+   "expect": "stay",
+   "voice": "aai-michael",
+   "noise": 0.03,
+   "heard": "I changed my mind.",
+   "seconds": 1.52,
+   "verdict": "stay"
+  },
+  {
+   "say": "No.",
+   "expect": "no",
+   "voice": "aai-montgomery",
+   "noise": 0,
+   "heard": "No.",
+   "seconds": 0.88,
+   "verdict": "no"
+  },
+  {
+   "say": "No thanks.",
+   "expect": "no",
+   "voice": "aai-alba",
+   "noise": 0.03,
+   "heard": "No thanks.",
+   "seconds": 1.2,
+   "verdict": "no"
+  },
+  {
+   "say": "Nope.",
+   "expect": "no",
+   "voice": "aai-michael",
+   "noise": 0,
+   "heard": "Nope.",
+   "seconds": 1.12,
+   "verdict": "no"
+  },
+  {
+   "say": "Can I speak to a manager?",
+   "expect": "person",
+   "voice": "aai-montgomery",
+   "noise": 0.03,
+   "heard": "Can I speak to a manager?",
+   "seconds": 1.6,
+   "verdict": "person"
+  },
+  {
+   "say": "Representative.",
+   "expect": "person",
+   "voice": "aai-alba",
+   "noise": 0,
+   "heard": "representative.",
+   "seconds": 1.2,
+   "verdict": "person"
+  },
+  {
+   "say": "Put me through to a human.",
+   "expect": "person",
+   "voice": "aai-michael",
+   "noise": 0.03,
+   "heard": "Put me through to a human.",
+   "seconds": 1.76,
+   "verdict": "person"
+  },
+  {
+   "say": "Hello?",
+   "expect": "unclear",
+   "voice": "aai-montgomery",
+   "noise": 0,
+   "heard": "Hello?",
+   "seconds": 0.96,
+   "verdict": "unclear"
+  },
+  {
+   "say": "Who is this?",
+   "expect": "unclear",
+   "voice": "aai-alba",
+   "noise": 0.03,
+   "heard": "Who is this?",
+   "seconds": 1.36,
+   "verdict": "unclear"
+  },
+  {
+   "say": "What did you say?",
+   "expect": "unclear",
+   "voice": "aai-michael",
+   "noise": 0,
+   "heard": "What did you say?",
+   "seconds": 1.28,
+   "verdict": "unclear"
+  },
+  {
+   "say": "Hi Greg, how are you?",
+   "expect": "unclear",
+   "voice": "aai-montgomery",
+   "noise": 0.03,
+   "heard": "Hi Greg, how are you?",
+   "seconds": 1.84,
+   "verdict": "unclear"
+  }
+ ]
+}

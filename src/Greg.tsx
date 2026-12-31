@@ -34,7 +34,7 @@ export function Badge({ mood, talking }: { mood: Mood; talking: boolean }) {
 }
 
 /** Says a line in Greg's recorded voice, or mumbles it if there's no recording. */
-export function useGregSays(line: string) {
+export function useGregSays(line: string, take = 0) {
   const clips = useQuery(api.voice.clips, {});
   const [talking, setTalking] = useState(false);
   const url = clips?.find((clip) => clip.text === line)?.url;
@@ -47,7 +47,7 @@ export function useGregSays(line: string) {
       stop();
       setTalking(false);
     };
-  }, [line, url, ready]);
+  }, [line, url, ready, take]);
   return talking;
 }
 
@@ -151,7 +151,7 @@ export function Call({ run, step, question, heard, back }: {
       )}
       {!typing && <button className="textlink" onClick={() => setTyping(true)}>Type it instead</button>}
       {error && <p className="failure" role="alert">{error}</p>}
-      <p className="smallprint">{SMALL_PRINT}</p>
+      <p className="smallprint">{SMALL_PRINT}{!typing && " Your voice goes to AssemblyAI to be written down. We don't keep it."}</p>
     </div>
   );
 }

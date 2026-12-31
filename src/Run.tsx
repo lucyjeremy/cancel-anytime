@@ -7,7 +7,7 @@ import type { Id } from "../convex/_generated/dataModel";
 import { Missing } from "./App";
 import { leftAt, remember, settle, useAccount, useWalkout } from "./account";
 import { Copy, Failure, Link, Mute, Sheet } from "./parts";
-import { Call } from "./Greg";
+import { Badge, Call, useGregSays } from "./Greg";
 import { Prove } from "./Prove";
 import * as sound from "./sound";
 import { dollars, clock, gateName, go, message, seconds, useNow, useOffset } from "./util";
@@ -32,6 +32,8 @@ export function Play({ run, view, after }: { run: Id<"runs">; view: View; after?
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
+  const renewed = back && view.heard && (view.heard.verdict === "yes" || view.heard.verdict === "stay") ? view.heard : null;
+  const gloating = useGregSays(renewed?.reply ?? "", view.wrong);
   const running = view.status === "running";
   const wasRunning = useRef(running);
   useEffect(() => remember(run), [run]);
@@ -108,9 +110,15 @@ export function Play({ run, view, after }: { run: Id<"runs">; view: View; after?
           {back && (
             <p key={view.wrong}>
               <b className="stamp small">Welcome back!</b>{" "}
-              {view.heard?.verdict === "yes" ? <>Greg heard “{view.heard.word}”. That renews your plan.</> : view.heard?.verdict === "stay" ? <>Greg heard “{view.heard.word}”.</> : "Wrong one."}{" "}
+              {renewed ? <>Greg heard “{renewed.word}”. That renews your plan.</> : "Wrong one."}{" "}
               You're on step {view.step + 1} and the answers have moved.
             </p>
+          )}
+          {renewed && (
+            <div className="caller gloat" key={`greg-${view.wrong}`}>
+              <Badge mood="thrilled" talking={gloating} />
+              <p className="says">{renewed.reply}</p>
+            </div>
           )}
         </div>
         {gate.kind === "call"
