@@ -41,7 +41,7 @@ const denied = (words: string) =>
 const CHOICE = String.raw`(?:\b(?:can|may) (?:also )?|^)cancel\b[^.]{0,30}\b(?:online|website|app)\b[^.]{0,40}\bor\b`;
 const any = (...parts: string[]) => new RegExp(parts.join("|"), "i");
 
-const RULES: Rule[] = [
+export const RULES: Rule[] = [
   {
     kind: "phone",
     match: /\b((call|ring)(ing)? (us|our|the|customer|member|support|to cancel)|by (tele)?phone|over the (tele)?phone|(tele)?phone (us|our)|(a|one) (tele)?phone call|speak (to|with) (a|an|our) (\w+ )?(representative|specialist|advis[eo]r|agent))\b|\bcall(ing)? \+?[\d(]/i,

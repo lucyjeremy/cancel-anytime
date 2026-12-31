@@ -1,0 +1,202 @@
+{
+  "rulesVersion": 5,
+  "pages": 14,
+  "rules": {
+    "right": 34,
+    "missed": 24,
+    "invented": 6,
+    "perfect": 1,
+    "cells": 196,
+    "correctCells": 166,
+    "mistakes": [
+      {
+        "page": "audible",
+        "kind": "login",
+        "what": "missed",
+        "quote": "**Note**: If you don't see the cancel option, verify that you're signed into the account with the active membership."
+      },
+      {
+        "page": "canva",
+        "kind": "dataLoss",
+        "what": "missed",
+        "quote": "Team members lose access to paid features at the end of the billing period."
+      },
+      {
+        "page": "canva",
+        "kind": "noRefund",
+        "what": "missed",
+        "quote": "In most cases, Canva subscriptions aren’t refundable, as outlined in our Terms of Use ."
+      },
+      {
+        "page": "dropbox",
+        "kind": "confirm",
+        "what": "missed",
+        "quote": "6. Click **Continue canceling**."
+      },
+      {
+        "page": "duolingo",
+        "kind": "chat",
+        "what": "missed",
+        "quote": "- For Android phones/devices: Submit a “ [support request](https://www.duolingo.com/help/support-request)”"
+      },
+      {
+        "page": "duolingo",
+        "kind": "login",
+        "what": "missed",
+        "quote": "1. Sign in to your “ [Duolingo account](https://www.duolingo.com/help/cancel-my-super-duolingo-subscription)” via web browser"
+      },
+      {
+        "page": "economist",
+        "kind": "chat",
+        "what": "missed",
+        "quote": "If your organisation purchased a Team subscription through _The Economist_ Pro website, please [contact](https://www.economist.com/pro) _The Economist_ Pro support team for assistance."
+      },
+      {
+        "page": "economist",
+        "kind": "offer",
+        "what": "missed",
+        "quote": "We'd be happy to discuss more affordable or flexible options that may allow you to continue enjoying all that _The Economist_ has to offer."
+      },
+      {
+        "page": "economist",
+        "kind": "otherStore",
+        "what": "missed",
+        "quote": "Please get in touch with your Agent directly if you purchased a subscription through one of our subscription agents."
+      },
+      {
+        "page": "grammarly",
+        "kind": "confirm",
+        "what": "missed",
+        "quote": "4. In the window that appears, click **Continue**."
+      },
+      {
+        "page": "grammarly",
+        "kind": "chat",
+        "what": "invented",
+        "quote": "If you don’t have access to your paid account, contact Support."
+      },
+      {
+        "page": "nordvpn",
+        "kind": "confirm",
+        "what": "missed",
+        "quote": "4. Select **cancel auto-renewal:**"
+      },
+      {
+        "page": "paramount",
+        "kind": "chat",
+        "what": "missed",
+        "quote": "If you wish to cancel your subscription and cannot log into your account, please visit our [Help Center homepage](https://help.paramountplus.com/s/) and click the blue chat bubble at the bottom of the screen and type \"Agent\"."
+      },
+      {
+        "page": "paramount",
+        "kind": "confirm",
+        "what": "missed",
+        "quote": "6. Tap **Confirm**."
+      },
+      {
+        "page": "paramount",
+        "kind": "login",
+        "what": "missed",
+        "quote": "and sign in with your Amazon username and password."
+      },
+      {
+        "page": "puregymus",
+        "kind": "chat",
+        "what": "missed",
+        "quote": "If you’re a member of Columbia, Tysons Corner or Springfield VA, please contac [us.member.services@puregym.com](mailto:us.member.services@puregym.com) to cancel."
+      },
+      {
+        "page": "puregymus",
+        "kind": "fee",
+        "what": "missed",
+        "quote": "If you are in a commitment (1-year obligation period) you may be required to pay a buy-out fee to cancel early."
+      },
+      {
+        "page": "puregymus",
+        "kind": "minimumTerm",
+        "what": "missed",
+        "quote": "If you are in a commitment (1-year obligation period) you may be required to pay a buy-out fee to cancel early."
+      },
+      {
+        "page": "puregymus",
+        "kind": "notice",
+        "what": "missed",
+        "quote": "You must give at least 7 business days to cancel a monthly rolling membership."
+      },
+      {
+        "page": "siriusxm",
+        "kind": "confirm",
+        "what": "missed",
+        "quote": "- v. On the Review your order page, select Agree & Submit."
+      },
+      {
+        "page": "siriusxm",
+        "kind": "survey",
+        "what": "missed",
+        "quote": "Locate the channel under **active subscriptions** then select **cancel subscription** and a **cancellation reason** to complete the process."
+      },
+      {
+        "page": "siriusxm",
+        "kind": "phone",
+        "what": "invented",
+        "quote": "…subscription (e.g. subscriptions purchased or trials started directly with SiriusXM either over the phone with a SiriusXM agent, on siriusxm.com or by mail) go to our Online Account Center.To cancel your subscription you can"
+      },
+      {
+        "page": "siriusxm",
+        "kind": "mail",
+        "what": "invented",
+        "quote": "…subscription (e.g. subscriptions purchased or trials started directly with SiriusXM either over the phone with a SiriusXM agent, on siriusxm.com or by mail) go to our Online Account Center.To cancel your subscription you can"
+      },
+      {
+        "page": "siriusxm",
+        "kind": "chat",
+        "what": "invented",
+        "quote": "Chat with an agent now"
+      },
+      {
+        "page": "virginmedia",
+        "kind": "dataLoss",
+        "what": "missed",
+        "quote": "If you keep other Virgin Media services, any discounts, offers or benefits linked to the cancelled service may no longer apply."
+      },
+      {
+        "page": "virginmedia",
+        "kind": "offer",
+        "what": "missed",
+        "quote": "If something has changed and your package no longer suits your needs, we might be able to find you a better one."
+      },
+      {
+        "page": "virginmedia",
+        "kind": "phone",
+        "what": "invented",
+        "quote": "If you take out a new contract with us online, by email, by phone, or if a member of the team comes to your home, you have the right – under the Consumer Contracts Regulations – to cancel within 14 days, for any reason and without paying…"
+      },
+      {
+        "page": "virginmedia",
+        "kind": "chat",
+        "what": "invented",
+        "quote": "Chat to us online or call 150 from a Virgin Media phone (or 0345 454 1111 from any other phone)."
+      },
+      {
+        "page": "washingtonpost",
+        "kind": "login",
+        "what": "missed",
+        "quote": "You may cancel your Washington Post home delivery, same day mail, or WP Weekly subscription at any time, by going into your [My Post](https://www.washingtonpost.com/my-post/account/subscription)account, click on 'Manage subscription', then click the \"Cancel my subscription\" link."
+      },
+      {
+        "page": "xfinity",
+        "kind": "offer",
+        "what": "missed",
+        "quote": "Learn how to [put your services on a temporary hold](https://comcastseasonal.com/)"
+      }
+    ]
+  },
+  "keywordSearch": {
+    "right": 33,
+    "missed": 25,
+    "invented": 11,
+    "perfect": 0,
+    "cells": 196,
+    "correctCells": 160
+  }
+}
