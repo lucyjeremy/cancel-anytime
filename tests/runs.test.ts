@@ -331,6 +331,16 @@ describe("making a level", () => {
     expect(await t.query(api.levels.get, { slug })).toMatchObject({ name: "example.com", source: "url" });
   });
 
+  test("with a key, a busy minute is waited out once", async () => {
+    vi.stubEnv("FIRECRAWL_API_KEY", "key");
+    let calls = 0;
+    vi.stubGlobal("fetch", async () => (++calls === 1 ? new Response("", { status: 429 }) : Response.json({ data: { markdown: "To cancel, call us." } })));
+    const read = backend().action(api.levels.fromUrl, { url: "example.com" });
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(await read).toMatch(/^[a-z0-9]{8}$/);
+    expect(calls).toBe(2);
+  });
+
   test("shows hand-picked pages once they are read, and only those", async () => {
     const t = backend();
     vi.stubGlobal("fetch", async () => Response.json({ data: { markdown: "To cancel, call us on Tuesday." } }));

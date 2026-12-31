@@ -8,6 +8,7 @@ import { counted, readPolicy, RULES_VERSION, type Hoop } from "./lib/policy";
 import { samples, type Level } from "./lib/samples";
 import { hoop } from "./schema";
 
+const RETRY_MS = 9_000;
 const CACHE_MS = 7 * 24 * 60 * 60 * 1000;
 
 export async function findLevel(ctx: QueryCtx, slug: string): Promise<Level | null> {
@@ -112,14 +113,25 @@ export const store = internalMutation({
 /** Firecrawl works without a key up to a small daily cap. A key lifts it. */
 async function firecrawl(path: "scrape" | "search", body: object): Promise<Response | null> {
   const key = process.env.FIRECRAWL_API_KEY;
-  const response = await fetch(`https://api.firecrawl.dev/v2/${path}`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", ...(key && { Authorization: `Bearer ${key}` }) },
-    body: JSON.stringify(body),
-  }).catch(() => null);
+  const send = () =>
+    fetch(`https://api.firecrawl.dev/v2/${path}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...(key && { Authorization: `Bearer ${key}` }) },
+      body: JSON.stringify(body),
+    }).catch(() => null);
+  let response = await send();
+  if (response?.status === 429 && key) {
+    // With a key the limit is per minute, so a short wait usually clears it.
+    await new Promise((done) => setTimeout(done, RETRY_MS));
+    response = await send();
+  }
   if (response?.status === 429) {
     console.error("firecrawl limit reached", { path, keyed: !!key });
-    throw new ConvexError("We've read all the pages we can for now. Paste the text instead.");
+    throw new ConvexError(
+      key
+        ? "Lots of people are looking right now. Try again in a minute, or paste the text instead."
+        : "We've read all the pages we can for now. Paste the text instead.",
+    );
   }
   return response;
 }
