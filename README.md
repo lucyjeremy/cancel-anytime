@@ -28,7 +28,7 @@ Watch it: **[58 seconds, with sound](https://usable-ocelot-345.convex.site/demo.
 | **Convex** | Books the charge as a scheduled function the moment you join. Judges every step, runs live races, counts, rereads pages daily, serves the site | There is no game. The joke is that the server doesn't need you there | `convex/runs.ts`, `convex/races.ts`, `convex/crons.ts` |
 | **Firecrawl** | Finds a company's cancellation page by name, reads it, and rereads the featured ones every day | Only made-up companies are left | `convex/levels.ts`, `convex/lib/pick.ts` |
 | **AssemblyAI** | Hears what you say to Greg, on the server, in about a quarter of a second. Also gives Greg his voice | You type to a mumbling Greg instead | `convex/voice.ts` |
-| **Sentry** | Browser errors, page reads that fail, and how long each answer takes | We find out later | `src/main.tsx`, `src/Run.tsx` |
+| **Sentry** | Browser errors, how long each answer takes, and a warning if the daily reading fails or never runs | We find out later | `src/report.ts`, `convex/levels.ts` |
 
 Sentry needs a key and stays out of the way until it has one. [hackathon.md](hackathon.md) says what is switched on.
 
@@ -92,6 +92,7 @@ deployed copy.
 
 Optional, on the Convex deployment (`npx convex env set NAME`):
 
+- `SENTRY_DSN` tells Sentry each day whether the real pages were read (the same key as `VITE_SENTRY_DSN`).
 - `ASSEMBLYAI_API_KEY` lets Greg hear. `npm run record-greg` then records his lines once.
 - `FIRECRAWL_API_KEY` lifts the daily cap on reading pages.
 - `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY` switch on **Prove it** (`npx web-push generate-vapid-keys`).

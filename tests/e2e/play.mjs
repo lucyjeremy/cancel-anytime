@@ -6,6 +6,7 @@
  */
 import { spawn, execFileSync } from "node:child_process";
 import { createRequire } from "node:module";
+import { createServer } from "node:http";
 import assert from "node:assert/strict";
 const require = createRequire(import.meta.url);
 let playwright;
@@ -14,12 +15,23 @@ catch { playwright = require(execFileSync("npm", ["root", "-g"]).toString().trim
 
 const live = process.env.LIVE;
 const bin = (name) => `node_modules/.bin/${name}`;
-if (!live) execFileSync(bin("vite"), ["build", "--mode", "e2e", "--outDir", "dist/e2e", "--logLevel", "warn"], { stdio: "inherit" });
+if (!live) execFileSync(bin("vite"), ["build", "--mode", "e2e", "--outDir", "dist/e2e", "--logLevel", "warn"], {
+  stdio: "inherit", env: { ...process.env, VITE_SENTRY_DSN: "http://public@127.0.0.1:4312/1" },
+});
 const kids = live ? [] : [
   spawn(bin("vitest"), ["run", "--config", "tests/e2e/vitest.config.ts"], { stdio: "ignore" }),
   spawn(bin("vite"), ["preview", "--outDir", "dist/e2e", "--port", "4311", "--strictPort", "--host", "127.0.0.1"], { stdio: "ignore" }),
 ];
 const base = live ?? "http://127.0.0.1:4311";
+// Stands in for Sentry. A real server, because reports sent while leaving a page can't be caught in the browser.
+const reports = [];
+const sentry = createServer(async (req, res) => {
+  const parts = [];
+  try { for await (const part of req) parts.push(part); } catch { return; } // the page left part-way
+  reports.push(Buffer.concat(parts).toString());
+  res.writeHead(200, { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*" }).end("{}");
+});
+if (!live) sentry.listen(4312, "127.0.0.1");
 const up = async (url) => {
   for (let i = 0; i < 100; i++) {
     if (await fetch(url).then(() => true, () => false)) return;
@@ -78,8 +90,11 @@ try {
   if (!live) await Promise.all([up("http://127.0.0.1:4310"), up(base)]);
   const problems = [];
   const open = async (options = {}) => {
-    const page = await (await browser.newContext({ viewport: { width: 1280, height: 900 }, ...options })).newPage();
-    page.on("pageerror", (e) => problems.push(String(e)));
+    const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, ...options });
+    // Playing a live copy shouldn't fill its problem reports.
+    await context.route(/^https:\/\/[^/]+\.sentry\.io\//, (route) => route.fulfill({ status: 200, body: "{}", headers: { "Access-Control-Allow-Origin": "*" } }));
+    const page = await context.newPage();
+    page.on("pageerror", (e) => /on purpose|^Object$/.test(String(e)) || problems.push(String(e)));
     page.on("console", (m) => m.type() === "error" && problems.push(m.text()));
     return page;
   };
@@ -233,6 +248,35 @@ try {
       await page.getByRole("button", { name: "Hold to talk" }).waitFor();
       await page.getByRole("button", { name: "Type it instead" }).click();
       await page.getByLabel("Your answer").waitFor();
+    },
+    async "a problem report says what broke, not whose game it was"() {
+      if (live) return; // it would crash a page on purpose
+      const page = await open();
+      await page.goto(base, { referer: "https://short.example/someones-race" });
+      await page.getByRole("button", { name: "Start cancelling" }).click();
+      await page.locator(".gatehead").waitFor();
+      const id = page.url().split("/run/")[1];
+      await page.evaluate(() => void Promise.reject({ broken: "on purpose", at: location.href }));
+      await page.reload(); // arriving straight at a run is reported differently from walking there
+      await page.locator(".gatehead").waitFor();
+      await page.evaluate(() => void setTimeout(() => { throw new Error(`broken on purpose at ${location.href}`); }));
+      const sent = () => reports.filter((r) => r.includes("broken on purpose"));
+      for (let i = 0; i < 100 && !sent().length; i++) await page.waitForTimeout(100);
+      const before = reports.length;
+      await page.goto("about:blank"); // leaving sends the timings that are still waiting
+      for (let i = 0; i < 50 && reports.length === before; i++) await page.waitForTimeout(100);
+      assert.ok(reports.length > before, "leaving sent the last timings");
+      assert.ok(reports.some((r) => r.includes('"name":"/run/:id"')), "the page is named by its kind");
+      assert.equal(sent().length, 1);
+      assert.match(sent()[0], /"transaction":"\/run\/:id"/);
+      assert.match(sent()[0], /"release":"[0-9a-f]{7,}"/);
+      assert.match(sent()[0], /"infer_ip":"never"/);
+      // The envelope also says which page was open. Both crashes were on the run, the first after walking there from home.
+      const crashes = reports.filter((r) => r.includes("on purpose")).map((r) => JSON.parse(r.split("\n")[0]).trace.transaction);
+      assert.deepEqual(crashes, ["/run/:id", "/run/:id"]);
+      assert.ok(!reports.some((r) => r.includes("someones-race")), "no report says which page linked here");
+      const naming = reports.filter((r) => r.includes(id));
+      assert.ok(id.length > 10 && !naming.length, `a report names the run: ${naming[0]?.match(new RegExp(`.{120}${id}.{40}`))}`);
     },
     async "keyboard only"() {
       const page = await open();

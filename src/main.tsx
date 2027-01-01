@@ -8,21 +8,9 @@ import "@fontsource/courier-prime/700.css";
 import "./style.css";
 import { App } from "./App";
 import { Sheet } from "./parts";
+import { startReports } from "./report";
 
-const dsn = import.meta.env.VITE_SENTRY_DSN;
-if (dsn) {
-  Sentry.init({
-    dsn,
-    tracesSampleRate: 1,
-    integrations: [
-      Sentry.browserTracingIntegration({
-        // Group /run/abc and /run/xyz, and keep run ids out of the reports.
-        beforeStartSpan: (span) => ({ ...span, name: location.pathname.replace(/^\/(run|race|s)\/.+/, "/$1/:id") }),
-      }),
-    ],
-  });
-}
-
+startReports();
 const convex = new ConvexReactClient(import.meta.env.VITE_CONVEX_URL ?? "http://127.0.0.1:3210");
 
 createRoot(document.getElementById("root")!).render(

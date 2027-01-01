@@ -350,6 +350,25 @@ describe("making a level", () => {
     expect(await t.query(api.levels.featured, {})).toMatchObject([{ hoops: 1, quote: "To cancel, call us on Tuesday." }]);
   });
 
+  test("tells Sentry how the daily reading went", async () => {
+    const t = backend();
+    const since = Date.now();
+    const page = vi.fn(async () => Response.json({ data: { markdown: "To cancel, call us." } }));
+    vi.stubGlobal("fetch", page);
+    for (const { url } of FEATURED.slice(1)) await t.action(internal.levels.readAgain, { url });
+    expect(await t.action(internal.levels.checkIn, { since })).toBe("error, nobody to tell");
+    vi.stubEnv("SENTRY_DSN", "https://public@o1.ingest.us.sentry.io/42");
+    const told = vi.fn(async (_url: string, _init: RequestInit) => new Response("", { status: 202 }));
+    vi.stubGlobal("fetch", told);
+    expect(await t.action(internal.levels.checkIn, { since })).toBe("error, told Sentry");
+    expect(told.mock.calls[0][0]).toBe("https://o1.ingest.us.sentry.io/api/42/cron/read-the-real-pages/public/");
+    vi.stubGlobal("fetch", page);
+    await t.action(internal.levels.readAgain, { url: FEATURED[0].url });
+    vi.stubGlobal("fetch", told);
+    expect(await t.action(internal.levels.checkIn, { since })).toBe("ok, told Sentry");
+    expect(JSON.parse(told.mock.calls[1][1].body as string).status).toBe("ok");
+  });
+
   test("leaves out what a person found to be wrong on a featured page", async () => {
     const t = backend();
     const page = FEATURED.find((f) => f.wrong?.includes("login"))!;

@@ -13,14 +13,14 @@
 - **Auth:** none
 - **AI models:** universal-3-5-pro (AssemblyAI speech to text) and AssemblyAI text to speech. No model decides anything in the game.
 - **Started:** 2026-12-31T12:34:45Z
-- **Last updated:** 2026-12-31T17:14:44Z
+- **Last updated:** 2027-01-01T00:17:03Z
 
 ## Partner evidence
 
 - **Convex:** runs, scheduled charges, races, public ledger, rate limits, site hosting (`convex/runs.ts`, `convex/races.ts`, `convex/office.ts`, `convex/convex.config.ts`)
 - **Firecrawl:** finds a company's own cancellation page by name, reads it, and rereads five featured pages daily; works without a key up to a daily cap, and `FIRECRAWL_API_KEY` lifts it (`convex/levels.ts`, `convex/lib/pick.ts`, `convex/crons.ts`)
 - **AssemblyAI:** transcribes what players say to Greg, on the server, and speaks his lines; live since 2026-12-31 (`convex/voice.ts`, `src/mic.ts`, `src/Greg.tsx`)
-- **Sentry:** browser errors, page reads that fail, and a span per answer, off until `VITE_SENTRY_DSN` is set (`src/main.tsx`, `src/Run.tsx`, `src/Home.tsx`)
+- **Sentry:** browser errors, page reads that fail, a span per answer, and a daily check-in that says whether the real pages were read; built and tested, off until its key is set (`src/report.ts`, `src/Run.tsx`, `src/Home.tsx`, `convex/levels.ts`)
 
 ## Log
 
@@ -91,3 +91,10 @@ find nothing: their rules sit inside general FAQs, where ours would quote the wr
 
 Read the five front-page companies by eye against the rules and left out three wrong findings. Then froze the
 rules and tried 11 companies they had never met: 32 of 45 hoops found, 4 wrong (`docs/accuracy.md`).
+
+### 2027-01-01 - 029959b
+Got Sentry ready to switch on, and looked at what it would send before sending anything. Reports would have
+carried the address of a player's run, the page that linked here and a request to note the visitor's IP address.
+All three are now left out (`src/report.ts`), and a browser test reads every report to keep it that way. The
+daily reading of real pages now checks in, so a day that fails or never runs sends a warning (`levels.checkIn`).
+Not on yet: it waits for a key.

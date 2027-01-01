@@ -1,8 +1,9 @@
 import { v, ConvexError } from "convex/values";
-import { action, internalAction, internalMutation, mutation, query, type QueryCtx } from "./_generated/server";
+import { action, internalAction, internalMutation, internalQuery, mutation, query, type QueryCtx } from "./_generated/server";
 import { internal } from "./_generated/api";
 import { spend } from "./limits";
 import { FEATURED } from "./lib/featured";
+import { checkInUrl } from "./lib/monitor";
 import { ownSite, pick, plain, saysCancel, type Found, type Result } from "./lib/pick";
 import { counted, readPolicy, RULES_VERSION, type Hoop } from "./lib/policy";
 import { samples, type Level } from "./lib/samples";
@@ -245,6 +246,38 @@ export const readAll = internalMutation({
   args: {},
   handler: async (ctx) => {
     for (const [i, { url }] of FEATURED.entries()) await ctx.scheduler.runAfter(i * 20_000, internal.levels.readAgain, { url });
+    await ctx.scheduler.runAfter(FEATURED.length * 20_000 + 90_000, internal.levels.checkIn, { since: Date.now() });
+  },
+});
+
+/** Tells Sentry whether every page was read, so a bad day, or a day that never ran, sends a warning. */
+export const checkIn = internalAction({
+  args: { since: v.number() },
+  handler: async (ctx, { since }): Promise<string> => {
+    const unread: string[] = await ctx.runQuery(internal.levels.unread, { since });
+    const status = unread.length ? "error" : "ok";
+    const dsn = process.env.SENTRY_DSN;
+    if (!dsn) return `${status}, nobody to tell`;
+    const response = await fetch(checkInUrl(dsn, "read-the-real-pages"), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      // The schedule here matches crons.ts. Sentry sets the monitor up from the first one it gets.
+      body: JSON.stringify({ status, monitor_config: { schedule: { type: "crontab", value: "17 9 * * *" }, timezone: "UTC", checkin_margin: 30 } }),
+    }).catch(() => null);
+    if (!response?.ok) console.error("check-in not accepted", { http: response?.status });
+    return `${status}, ${response?.ok ? "told Sentry" : "Sentry didn't answer"}`;
+  },
+});
+
+export const unread = internalQuery({
+  args: { since: v.number() },
+  handler: async (ctx, { since }) => {
+    const urls: string[] = [];
+    for (const { url } of FEATURED) {
+      const row = await ctx.db.query("levels").withIndex("by_url", (q) => q.eq("url", url)).order("desc").first();
+      if (!row || (row.checkedAt ?? row.readAt) < since) urls.push(url);
+    }
+    return urls;
   },
 });
 
