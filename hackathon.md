@@ -13,14 +13,14 @@
 - **Auth:** none
 - **AI models:** universal-3-5-pro (AssemblyAI speech to text) and AssemblyAI text to speech. No model decides anything in the game.
 - **Started:** 2026-12-31T12:34:45Z
-- **Last updated:** 2027-01-01T00:17:03Z
+- **Last updated:** 2027-01-01T02:15:24Z
 
 ## Partner evidence
 
 - **Convex:** runs, scheduled charges, races, public ledger, rate limits, site hosting (`convex/runs.ts`, `convex/races.ts`, `convex/office.ts`, `convex/convex.config.ts`)
 - **Firecrawl:** finds a company's own cancellation page by name, reads it, and rereads five featured pages daily; works without a key up to a daily cap, and `FIRECRAWL_API_KEY` lifts it (`convex/levels.ts`, `convex/lib/pick.ts`, `convex/crons.ts`)
 - **AssemblyAI:** transcribes what players say to Greg, on the server, and speaks his lines; live since 2026-12-31 (`convex/voice.ts`, `src/mic.ts`, `src/Greg.tsx`)
-- **Sentry:** browser errors, page reads that fail, a span per answer, and a daily check-in that says whether the real pages were read; built and tested, off until its key is set (`src/report.ts`, `src/Run.tsx`, `src/Home.tsx`, `convex/levels.ts`)
+- **Sentry:** browser errors, page reads that fail, a span per answer, and a daily check-in that says whether the real pages were read; live since 2027-01-01 (`src/report.ts`, `src/Run.tsx`, `src/Home.tsx`, `convex/levels.ts`)
 
 ## Log
 
@@ -98,3 +98,8 @@ carried the address of a player's run, the page that linked here and a request t
 All three are now left out (`src/report.ts`), and a browser test reads every report to keep it that way. The
 daily reading of real pages now checks in, so a day that fails or never runs sends a warning (`levels.checkIn`).
 Not on yet: it waits for a key.
+
+### 2027-01-01 - f3e48f6
+Sentry is on. Before letting it run we played the live site and read everything it tried to send: no run address,
+no linking page, and the visitor's IP address marked as not to be noted. The server's first check-in on the daily
+reading was accepted (`levels.checkIn`). The front page tells players about it (`src/Home.tsx`).

@@ -69,7 +69,8 @@ export function Home() {
           <Link to={`/s/${choice}`}>Read the policy first</Link>
         </div>
         <Failure>{error}</Failure>
-        <p className="muted small">Pretend money. These three companies are made up. The tactics are real.</p>
+        <p className="muted small">Pretend money. These three companies are made up. The tactics are real.
+          {import.meta.env.VITE_SENTRY_DSN && " If a page breaks, Sentry tells us what broke, not who you are."}</p>
       </Sheet>
       <FileYourOwn />
       <div className="side">

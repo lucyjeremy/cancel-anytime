@@ -30,7 +30,7 @@ Watch it: **[58 seconds, with sound](https://usable-ocelot-345.convex.site/demo.
 | **AssemblyAI** | Hears what you say to Greg, on the server, in about a quarter of a second. Also gives Greg his voice | You type to a mumbling Greg instead | `convex/voice.ts` |
 | **Sentry** | Browser errors, how long each answer takes, and a warning if the daily reading fails or never runs | We find out later | `src/report.ts`, `convex/levels.ts` |
 
-Sentry needs a key and stays out of the way until it has one. [hackathon.md](hackathon.md) says what is switched on.
+All four are on in the live copy. Sentry hears what broke, not whose game it was: a browser test reads every report to check.
 
 ## How it works
 
